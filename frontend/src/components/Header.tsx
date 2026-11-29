@@ -70,7 +70,7 @@ export function Header() {
           </Link>
           <nav className="flex items-center gap-4">
             <Link href="/popular-keywords" className="hidden sm:block text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
-              人気キーワード
+              キーワード探索
             </Link>
             {user ? (
               <>
@@ -127,7 +127,7 @@ export function Header() {
             テンプレート
           </Link>
           <Link href="/popular-keywords" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
-            人気キーワード
+            キーワード探索
           </Link>
           <div className="flex items-center gap-4 pl-4 border-l dark:border-white/10">
             <span className="text-sm text-gray-600 dark:text-gray-400">

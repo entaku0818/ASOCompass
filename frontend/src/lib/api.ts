@@ -825,3 +825,64 @@ export async function generateCaptionsBulk(
     body: JSON.stringify({ keywords, languages }),
   })
 }
+
+export type ExplorationApp = {
+  rank: number
+  bundle_id: string
+  name: string
+  developer: string
+  description: string
+  store_url: string
+  icon_url: string
+  rating: number
+  rating_count: number
+}
+
+export type KeywordExploration = {
+  term: string
+  country: string
+  source: string
+  source_url: string
+  fetched_at: string
+  results: ExplorationApp[]
+  suggestions: AppStoreKeywordSuggestion[]
+  suggestions_error?: string
+  demand: null
+  growth_rate: null
+  competition: null
+}
+
+export type KeywordIdeas = {
+  country: string
+  purpose: string
+  candidates: { term: string; reason: string }[]
+  target: string
+  title: string
+  subtitle: string
+  keywords: string[]
+  screenshots: string[]
+  priorities: { action: string; metric: string }[]
+  source: string
+  fetched_at: string
+}
+
+async function readExplorationResponse<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    if (response.status === 503) throw new Error('AI提案は未取得です。現在AI接続を利用できません。キーワード検索は引き続き使えます。')
+    if (response.status === 429) throw new Error('リクエストが集中しています。少し待って再試行してください。')
+    throw new Error('取得に失敗しました。入力と接続を確認し、再試行してください。')
+  }
+  return response.json()
+}
+
+export async function exploreKeyword(term: string, country: string, signal?: AbortSignal): Promise<KeywordExploration> {
+  const params = new URLSearchParams({ term, country })
+  return readExplorationResponse(await fetch(`${API_BASE_URL}/api/public/keyword-explore?${params}`, { signal }))
+}
+
+export async function getKeywordIdeas(purpose: string, country: string, signal?: AbortSignal): Promise<KeywordIdeas> {
+  return readExplorationResponse(await fetch(`${API_BASE_URL}/api/public/keyword-ideas`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ purpose, country }), signal,
+  }))
+}

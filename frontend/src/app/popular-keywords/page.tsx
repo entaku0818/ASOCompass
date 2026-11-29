@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import KeywordExplorer from '@/components/KeywordExplorer'
 import Image from 'next/image'
 import {
   LineChart,
@@ -801,9 +802,10 @@ function CountryComparisonSection() {
   )
 }
 
-type Tab = 'keywords' | 'rankings' | 'trend' | 'countries'
+type Tab = 'explore' | 'keywords' | 'rankings' | 'trend' | 'countries'
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'explore', label: 'キーワード探索' },
   { id: 'keywords', label: '人気キーワード' },
   { id: 'rankings', label: 'App Store ランキング' },
   { id: 'trend', label: 'ランキングトレンド' },
@@ -855,16 +857,16 @@ function StickySignupBar() {
 }
 
 export default function PopularKeywordsPage() {
-  const [activeTab, setActiveTab] = useState<Tab>('keywords')
+  const [activeTab, setActiveTab] = useState<Tab>('explore')
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#0d0f14]">
       {/* Header */}
       <div className="bg-white dark:bg-[#12161e] border-b dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">App Store データ</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">キーワード探索</h1>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            人気キーワードとApp Storeランキングを確認する
+            キーワードと国から上位アプリを調べる。監視登録なしで、その場で探索できます。
           </p>
         </div>
       </div>
@@ -892,6 +894,7 @@ export default function PopularKeywordsPage() {
 
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-12">
+        {activeTab === 'explore' && <KeywordExplorer />}
         {activeTab === 'keywords' && <KeywordsSection />}
         {activeTab === 'rankings' && <AppRankingSection />}
         {activeTab === 'trend' && <RankingTrendSection />}

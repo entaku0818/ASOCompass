@@ -30,8 +30,8 @@ const FEATURES = [
   },
   {
     icon: '🔍',
-    title: '人気キーワード調査',
-    desc: 'Apple Search Ads の人気スコアをもとに注目キーワードを発見。国別・ジャンル別フィルターで絞り込み可能。',
+    title: 'キーワード・国で市場探索',
+    desc: 'キーワードと国を指定して上位アプリをその場で確認。監視登録なしで、関連ワードや競合アプリへ探索を広げられます。',
   },
   {
     icon: '⚡',
@@ -49,7 +49,7 @@ const PAIN_POINTS = [
 const FAQS = [
   {
     q: 'Webダッシュボードの無料プランでできることは？',
-    a: `無料プランでは${PLAN_LIMITS.freeAppLimit}アプリ・${PLAN_LIMITS.freeKeywordLimit}キーワードまで登録でき、毎日の順位追跡・App Storeアナリティクス連携・キーワード提案などが使えます。登録不要の人気キーワードページも無料です。`,
+    a: `無料プランでは${PLAN_LIMITS.freeAppLimit}アプリ・${PLAN_LIMITS.freeKeywordLimit}キーワードまで登録でき、毎日の順位追跡・App Storeアナリティクス連携・キーワード提案などが使えます。登録不要のキーワード探索ページも無料です。`,
   },
   {
     q: 'WebダッシュボードのProプランとmacOSアプリの違いは？',
@@ -386,7 +386,7 @@ export default function HomePage() {
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
           <span className="font-semibold text-white">ASO Compass</span>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link href="/popular-keywords" className="hover:text-white transition-colors">人気キーワード</Link>
+            <Link href="/popular-keywords" className="hover:text-white transition-colors">キーワード探索</Link>
             <Link href="/buy" className="hover:text-white transition-colors">購入</Link>
             <Link href="/login" className="hover:text-white transition-colors">ログイン</Link>
             <Link href="/terms" className="hover:text-white transition-colors">利用規約</Link>
