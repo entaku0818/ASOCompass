@@ -158,6 +158,7 @@ func main() {
 	appRankingService := service.NewAppRankingService(storeRankingRepo)
 	keywordCacheRepo := repository.NewPublicKeywordCacheRepository(pool)
 	publicHandler := handler.NewPublicHandler(popularKeywordsService, appRankingService, keywordCacheRepo)
+	explorationHandler := handler.NewExplorationHandler(service.NewExplorationService(captionService))
 
 	// Router setup
 	r := chi.NewRouter()
@@ -200,6 +201,8 @@ func main() {
 
 		// Public API - no authentication required
 		r.Route("/public", func(r chi.Router) {
+			r.Get("/keyword-explore", explorationHandler.Explore)
+			r.Post("/keyword-ideas", explorationHandler.Ideas)
 			r.Get("/popular-keywords", publicHandler.GetPopularKeywords)
 			r.Get("/keyword-suggestions", publicHandler.GetKeywordSuggestions)
 			r.Get("/keyword-search", publicHandler.GetKeywordCache)

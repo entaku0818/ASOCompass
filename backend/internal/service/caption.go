@@ -13,7 +13,7 @@ import (
 )
 
 const claudeAPIURL = "https://api.anthropic.com/v1/messages"
-const claudeModel   = "claude-sonnet-4-6"
+const claudeModel = "claude-sonnet-4-6"
 
 // CaptionService generates App Store screenshot captions using Claude API.
 type CaptionService struct {
@@ -23,7 +23,7 @@ type CaptionService struct {
 
 func NewCaptionService() *CaptionService {
 	return &CaptionService{
-		apiKey: os.Getenv("ANTHROPIC_API_KEY"),
+		apiKey:     os.Getenv("ANTHROPIC_API_KEY"),
 		httpClient: &http.Client{Timeout: 30 * time.Second},
 	}
 }
@@ -34,26 +34,33 @@ func (s *CaptionService) IsConfigured() bool {
 
 // Generate calls Claude to produce exactly 3 caption candidates.
 func (s *CaptionService) Generate(ctx context.Context, keywords []string, language string) ([]string, error) {
-	if !s.IsConfigured() {
-		return nil, fmt.Errorf("ANTHROPIC_API_KEY is not set")
+	text, err := s.generateText(ctx, buildCaptionPrompt(keywords, language), 512)
+	if err != nil {
+		return nil, err
 	}
+	return parseCaptionJSON(text)
+}
 
-	prompt := buildCaptionPrompt(keywords, language)
+// generateText shares the existing configured Claude connection with bounded text tasks.
+func (s *CaptionService) generateText(ctx context.Context, prompt string, maxTokens int) (string, error) {
+	if !s.IsConfigured() {
+		return "", fmt.Errorf("ANTHROPIC_API_KEY is not set")
+	}
 
 	reqBody, err := json.Marshal(map[string]any{
 		"model":      claudeModel,
-		"max_tokens": 512,
+		"max_tokens": maxTokens,
 		"messages": []map[string]string{
 			{"role": "user", "content": prompt},
 		},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("marshal request: %w", err)
+		return "", fmt.Errorf("marshal request: %w", err)
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, claudeAPIURL, bytes.NewReader(reqBody))
 	if err != nil {
-		return nil, fmt.Errorf("create request: %w", err)
+		return "", fmt.Errorf("create request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("x-api-key", s.apiKey)
@@ -61,17 +68,17 @@ func (s *CaptionService) Generate(ctx context.Context, keywords []string, langua
 
 	resp, err := s.httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("claude api request: %w", err)
+		return "", fmt.Errorf("claude api request: %w", err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	body, err := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 256*1024))
 	if err != nil {
-		return nil, fmt.Errorf("read response: %w", err)
+		return "", fmt.Errorf("read response: %w", err)
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("claude api error %d: %s", resp.StatusCode, body)
+		return "", fmt.Errorf("claude api error %d", resp.StatusCode)
 	}
 
 	// Parse Claude response: content[0].text contains the JSON array of captions
@@ -81,17 +88,13 @@ func (s *CaptionService) Generate(ctx context.Context, keywords []string, langua
 		} `json:"content"`
 	}
 	if err := json.Unmarshal(body, &apiResp); err != nil {
-		return nil, fmt.Errorf("parse response: %w", err)
+		return "", fmt.Errorf("parse response: %w", err)
 	}
 	if len(apiResp.Content) == 0 {
-		return nil, fmt.Errorf("empty response from claude")
+		return "", fmt.Errorf("empty response from claude")
 	}
 
-	captions, err := parseCaptionJSON(apiResp.Content[0].Text)
-	if err != nil {
-		return nil, fmt.Errorf("parse captions: %w", err)
-	}
-	return captions, nil
+	return apiResp.Content[0].Text, nil
 }
 
 // buildCaptionPrompt constructs a tightly scoped prompt for caption generation.

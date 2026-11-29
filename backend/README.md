@@ -53,3 +53,17 @@ make docker-build
 | GET | `/api/apps/:id/keywords` | キーワード一覧 |
 | GET | `/api/apps/:id/rankings` | ランキング履歴 |
 | GET | `/api/apps/:id/reviews` | レビュー一覧 |
+| GET | `/api/public/keyword-explore?term=notes&country=us` | 監視登録なしの検索結果・関連ワード |
+| POST | `/api/public/keyword-ideas` | 用途からのキーワード候補・ASO実験案 |
+
+スポット探索は既存iTunes Search APIとApp Storeサジェストを使用し、DBへ監視対象を追加しません。
+`rank` はiTunes Search APIの取得順です。端末上のApp Store順位と一致する保証はありません。
+レスポンスの`source_url`、`fetched_at`で出典・取得時刻を確認できます。取得できない需要、成長率、競合スコアは`null`です。
+サジェストだけが失敗した場合は検索結果を保持し、`suggestions_error`を返します。
+
+AI提案のJSON bodyは`{"purpose":"会議メモを簡単に残したい","country":"jp"}`です。
+既存の`ANTHROPIC_API_KEY`とClaude接続を共有します。未設定は503、上流取得失敗は502です。
+AI候補・コピー・優先順位は実測値を伴わない仮説で、検索結果や既存ASA人気スコアで検証してください。
+入力はキーワード100文字、用途1000文字まで。対応国は`jp/us/gb/de/fr/cn/kr`です。
+探索60回/分・AI6回/分、同時実行4件・1件のインスタンス単位制限があり、超過時は429と`Retry-After`を返します。
+この制限は複数インスタンスをまたぐ課金上限ではありません。
