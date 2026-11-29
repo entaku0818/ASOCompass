@@ -829,6 +829,9 @@ export async function generateCaptionsBulk(
 }
 
 export type ExplorationApp = {
+  release_date?: string
+  current_version_release_date?: string
+  rating_count_available?: boolean
   rank: number
   bundle_id: string
   name: string

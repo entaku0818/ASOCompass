@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 )
 
 func TestAppStoreScraper_GetAppInfo(t *testing.T) {
@@ -22,7 +23,7 @@ func TestAppStoreScraper_GetAppInfo(t *testing.T) {
 					Price:             0,
 					Currency:          "JPY",
 					AverageUserRating: 4.5,
-					UserRatingCount:   1000,
+					UserRatingCount:   intForTest(1000),
 					Version:           "2.0",
 					TrackViewURL:      "https://apps.apple.com/app/id1069511488",
 					ArtworkURL512:     "https://example.com/icon.png",
@@ -83,7 +84,7 @@ func TestAppStoreScraper_convertToAppInfo(t *testing.T) {
 		Price:             0,
 		Currency:          "JPY",
 		AverageUserRating: 4.5,
-		UserRatingCount:   1000,
+		UserRatingCount:   intForTest(1000),
 		Version:           "2.0",
 		TrackViewURL:      "https://apps.apple.com/app/id1069511488",
 		ArtworkURL512:     "https://example.com/icon.png",
@@ -246,3 +247,50 @@ func TestITunesRankingResponse_DecodeKeepsOnlyBundleID(t *testing.T) {
 }
 
 func intPtr(v int) *int { return &v }
+
+func intForTest(value int) *int { return &value }
+
+func TestConvertToAppInfoPreservesDistinctStoreReleaseDates(t *testing.T) {
+	scraper := NewAppStoreScraper()
+	app := scraper.convertToAppInfo(&iTunesResult{
+		ReleaseDate:               "2016-05-10T18:17:10Z",
+		CurrentVersionReleaseDate: "2026-11-29T12:30:45.123+09:00",
+	})
+	if got := app.ReleaseDate.Format(time.RFC3339); got != "2016-05-10T18:17:10Z" {
+		t.Fatalf("initial release changed: %s", got)
+	}
+	if got := app.CurrentVersionReleaseDate.UTC().Format(time.RFC3339Nano); got != "2026-11-29T03:30:45.123Z" {
+		t.Fatalf("current version release lost: %s", got)
+	}
+	for _, dates := range []iTunesResult{{}, {ReleaseDate: "invalid", CurrentVersionReleaseDate: "invalid"}} {
+		missing := scraper.convertToAppInfo(&dates)
+		if !missing.ReleaseDate.IsZero() || !missing.CurrentVersionReleaseDate.IsZero() {
+			t.Fatalf("unknown date fabricated: %+v", missing)
+		}
+	}
+	initialOnly := scraper.convertToAppInfo(&iTunesResult{ReleaseDate: "2016-05-10T18:17:10Z"})
+	if !initialOnly.CurrentVersionReleaseDate.IsZero() {
+		t.Fatal("initial release must not be used as an update timestamp")
+	}
+}
+
+func TestConvertToAppInfoDistinguishesMissingRatingCountFromZero(t *testing.T) {
+	for _, tt := range []struct {
+		input     string
+		available bool
+		count     int
+	}{
+		{`{}`, false, 0}, {`{"userRatingCount":null}`, false, 0},
+		{`{"userRatingCount":0}`, true, 0}, {`{"userRatingCount":123}`, true, 123},
+		{`{"userRatingCount":-1}`, false, 0},
+	} {
+		var result iTunesResult
+		if err := json.Unmarshal([]byte(tt.input), &result); err != nil {
+			t.Fatal(err)
+		}
+		app := NewAppStoreScraper().convertToAppInfo(&result)
+		if app.RatingCountAvailable != tt.available || app.RatingCount != tt.count {
+			t.Fatalf("%s: count=%d available=%v", tt.input, app.RatingCount, app.RatingCountAvailable)
+		}
+	}
+}

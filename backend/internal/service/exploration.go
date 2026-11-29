@@ -12,15 +12,18 @@ import (
 )
 
 type ExplorationApp struct {
-	Rank        int     `json:"rank"`
-	BundleID    string  `json:"bundle_id"`
-	Name        string  `json:"name"`
-	Developer   string  `json:"developer"`
-	Description string  `json:"description"`
-	StoreURL    string  `json:"store_url"`
-	IconURL     string  `json:"icon_url"`
-	Rating      float64 `json:"rating"`
-	RatingCount int     `json:"rating_count"`
+	Rank                      int        `json:"rank"`
+	BundleID                  string     `json:"bundle_id"`
+	Name                      string     `json:"name"`
+	Developer                 string     `json:"developer"`
+	Description               string     `json:"description"`
+	StoreURL                  string     `json:"store_url"`
+	IconURL                   string     `json:"icon_url"`
+	Rating                    float64    `json:"rating"`
+	RatingCount               int        `json:"rating_count"`
+	RatingCountAvailable      bool       `json:"rating_count_available"`
+	ReleaseDate               *time.Time `json:"release_date,omitempty"`
+	CurrentVersionReleaseDate *time.Time `json:"current_version_release_date,omitempty"`
 }
 
 // Unavailable measurements remain null: neither search count nor suggestion order is demand.
@@ -100,7 +103,12 @@ func (s *ExplorationService) Explore(ctx context.Context, term, country string) 
 	}
 	for _, result := range results {
 		a := result.AppInfo
-		response.Results = append(response.Results, ExplorationApp{result.Rank, a.BundleID, a.Name, a.Developer, a.Description, a.StoreURL, a.IconURL, a.Rating, a.RatingCount})
+		response.Results = append(response.Results, ExplorationApp{
+			Rank: result.Rank, BundleID: a.BundleID, Name: a.Name, Developer: a.Developer,
+			Description: a.Description, StoreURL: a.StoreURL, IconURL: a.IconURL,
+			Rating: a.Rating, RatingCount: a.RatingCount, RatingCountAvailable: a.RatingCountAvailable,
+			ReleaseDate: observedDate(a.ReleaseDate), CurrentVersionReleaseDate: observedDate(a.CurrentVersionReleaseDate),
+		})
 	}
 	select {
 	case v := <-hints:
@@ -113,6 +121,15 @@ func (s *ExplorationService) Explore(ctx context.Context, term, country string) 
 		response.SuggestionsError = "関連ワードは未取得です。取得時間を超えました。"
 	}
 	return response, nil
+}
+
+// observedDate keeps absent store dates absent instead of emitting year 0001.
+func observedDate(value time.Time) *time.Time {
+	if value.IsZero() {
+		return nil
+	}
+	utc := value.UTC()
+	return &utc
 }
 
 func (s *ExplorationService) Ideas(ctx context.Context, purpose, country string) (*KeywordIdeas, error) {

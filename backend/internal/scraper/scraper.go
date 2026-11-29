@@ -7,18 +7,20 @@ import (
 
 // AppInfo represents basic app information from store
 type AppInfo struct {
-	BundleID    string
-	Name        string
-	Developer   string
-	Price       float64
-	Currency    string
-	Rating      float64
-	RatingCount int
-	Version     string
-	StoreURL    string
-	IconURL     string
-	Description string
-	ReleaseDate time.Time
+	BundleID                  string
+	Name                      string
+	Developer                 string
+	Price                     float64
+	Currency                  string
+	Rating                    float64
+	RatingCount               int
+	RatingCountAvailable      bool
+	Version                   string
+	StoreURL                  string
+	IconURL                   string
+	Description               string
+	ReleaseDate               time.Time // Initial App Store release, not the current version update.
+	CurrentVersionReleaseDate time.Time
 }
 
 // SearchResult represents a search result with ranking

@@ -866,7 +866,7 @@ export default function PopularKeywordsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">キーワード探索</h1>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            国別の候補からターゲットを探し、キーワードの上位アプリを比較。監視登録なしで使えます。
+            国別の候補から狙い目を探し、上位アプリの競争根拠を比較。監視登録なしで使えます。
           </p>
         </div>
       </div>

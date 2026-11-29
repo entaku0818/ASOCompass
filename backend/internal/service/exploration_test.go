@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/entaku0818/aso-compass/backend/internal/scraper"
 )
@@ -15,12 +16,16 @@ import (
 type spotSearcher struct {
 	country, term string
 	err           error
+	results       []scraper.SearchResult
 }
 
 func (s *spotSearcher) SearchKeyword(_ context.Context, term, country string, limit int) ([]scraper.SearchResult, error) {
 	s.country, s.term = country, term
 	if limit != 50 {
 		panic("unbounded search")
+	}
+	if s.results != nil {
+		return s.results, s.err
 	}
 	return []scraper.SearchResult{{Rank: 1, AppInfo: scraper.AppInfo{BundleID: "example.one", Name: "Example", RatingCount: 123}}}, s.err
 }
@@ -112,5 +117,43 @@ func TestCaptionStillUsesSharedConnection(t *testing.T) {
 	captions, err := ai.Generate(context.Background(), []string{"notes"}, "en")
 	if err != nil || len(captions) != 3 || captions[0] != "One" {
 		t.Fatalf("caption regression: %v, %v", captions, err)
+	}
+}
+
+func TestExploreDatesRemainDistinctAndMissingDatesAreOmitted(t *testing.T) {
+	initial := time.Date(2016, 5, 10, 18, 17, 10, 0, time.UTC)
+	update := time.Date(2026, 11, 29, 12, 30, 45, 0, time.FixedZone("JST", 9*3600))
+	svc := &ExplorationService{searcher: &spotSearcher{results: []scraper.SearchResult{
+		{Rank: 1, AppInfo: scraper.AppInfo{ReleaseDate: initial, CurrentVersionReleaseDate: update, RatingCount: 0, RatingCountAvailable: true}},
+		{Rank: 2, AppInfo: scraper.AppInfo{ReleaseDate: initial}},
+		{Rank: 3, AppInfo: scraper.AppInfo{}},
+	}}, hints: func(context.Context, string, string) ([]scraper.KeywordSuggestion, error) { return nil, nil }}
+	result, err := svc.Explore(context.Background(), "notes", "jp")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wire struct {
+		Results []map[string]any `json:"results"`
+	}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		t.Fatal(err)
+	}
+	if wire.Results[0]["release_date"] != "2016-05-10T18:17:10Z" || wire.Results[0]["current_version_release_date"] != "2026-11-29T03:30:45Z" {
+		t.Fatalf("date provenance changed: %s", data)
+	}
+	if _, exists := wire.Results[1]["current_version_release_date"]; exists {
+		t.Fatal("missing update date substituted with initial release")
+	}
+	for _, key := range []string{"release_date", "current_version_release_date"} {
+		if _, exists := wire.Results[2][key]; exists {
+			t.Fatalf("missing %s should be omitted: %s", key, data)
+		}
+	}
+	if wire.Results[0]["rating_count_available"] != true || wire.Results[1]["rating_count_available"] != false {
+		t.Fatalf("missing rating count confused with zero: %s", data)
 	}
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { exploreKeyword, ExplorationApp, KeywordExploration, getKeywordCache, CachedKeyword } from '@/lib/api'
+import CompetitionEvidence from '@/components/CompetitionEvidence'
 import KeywordDiscovery from '@/components/KeywordDiscovery'
 import type { DiscoveryEvidence } from '@/lib/discoveryEvidence'
 import EvidenceCollector from '@/components/EvidenceCollector'
@@ -74,7 +75,7 @@ export default function KeywordExplorer() {
   return (
     <div className="space-y-6 text-gray-900 dark:text-gray-100">
       <section className={panel}>
-        <h2 className="text-xl font-semibold">キーワードから上位アプリを探索</h2>
+        <h2 className="text-xl font-semibold">狙い目を探す</h2>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">監視登録・アカウント登録なしで使えます。国を選び、検索結果や関連ワードから市場を調べましょう。</p>
         <form className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={event => { event.preventDefault(); void search(term) }}>
           <label className="flex-1 text-sm">キーワード
@@ -92,7 +93,6 @@ export default function KeywordExplorer() {
       <KeywordDiscovery country={country} onSelect={(keyword, evidence) => { void search(keyword, country, evidence) }} />
       {searching && <p role="status">検索結果を取得中です…</p>}
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
-      <EvidenceCollector result={result} asa={result ? captureASA(result.term, result.country, cachedKeywords, cacheStatus) : null} />
       {result && <section className={panel}>
         <h2 id="keyword-results" className="text-lg font-semibold">「{result.term}」の検索結果 — {countryName(result.country)}</h2>
         <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">出典: <a href={safeURL(result.source_url)} target="_blank" rel="noreferrer" className="underline">{result.source}</a> / 取得時刻: {timestamp(result.fetched_at)} / 取得件数: {result.results.length}件（市場全体の競合数ではありません）</p>
@@ -102,12 +102,13 @@ export default function KeywordExplorer() {
         </div>
         {result.discovery && <p className="mt-2 text-sm">発見元: {result.discovery.source} / {result.discovery.assessment === 'hot_unverified' ? 'ホット未検証' : 'ASA人気度の参考値'}。発見時の根拠は判断材料への追加・コピーにも含まれます。</p>}
         {renderPopularity(result.term)}
+        <CompetitionEvidence result={result} />
         <h3 className="mt-4 font-medium">関連ワード</h3>
         {result.suggestions_error ? <p className="mt-2 text-sm" role="status">関連ワードは未取得です。検索結果は利用できます。</p> : result.suggestions.length === 0 ? <p className="mt-2 text-sm text-gray-500">関連ワードは見つかりませんでした。</p> : <div className="mt-2 flex flex-wrap gap-2">{result.suggestions.map(suggestion => <button key={suggestion.term} className="rounded-full bg-blue-50 px-3 py-1.5 text-sm text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" onClick={() => void search(suggestion.term, result.country)}>{suggestion.term}</button>)}</div>}
         <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">関連ワードの出典: App Storeサジェスト。表示順は検索需要の順位ではありません。</p>
         {result.results.length === 0 ? <p className="mt-5" role="status">該当アプリは見つかりませんでした。別のキーワードで検索してください。</p> : <ol className="mt-5 divide-y divide-gray-200 dark:divide-gray-700">{result.results.map(app => <li key={app.bundle_id} className="flex items-start gap-3 py-4">
           <span className="w-9 shrink-0 pt-1 text-lg font-bold text-blue-600">{app.rank}</span>
-          <div className="min-w-0 flex-1"><button className="text-left font-semibold text-blue-700 underline dark:text-blue-300" aria-expanded={selectedApp?.bundle_id === app.bundle_id} onClick={() => setSelectedApp(selectedApp?.bundle_id === app.bundle_id ? null : app)}>{app.name}</button><p className="mt-1 break-words text-sm text-gray-500 dark:text-gray-400">{app.developer}</p><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">評価 {app.rating_count > 0 ? `${app.rating.toFixed(1)} / 評価数 ${app.rating_count.toLocaleString()}` : '未取得'}</p>
+          <div className="min-w-0 flex-1"><button className="text-left font-semibold text-blue-700 underline dark:text-blue-300" aria-expanded={selectedApp?.bundle_id === app.bundle_id} onClick={() => setSelectedApp(selectedApp?.bundle_id === app.bundle_id ? null : app)}>{app.name}</button><p className="mt-1 break-words text-sm text-gray-500 dark:text-gray-400">{app.developer}</p><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">評価 {app.rating_count_available === false ? '未取得' : `${app.rating_count > 0 ? app.rating.toFixed(1) : '星評価なし'} / 評価数 ${app.rating_count.toLocaleString()}`}</p>
         {selectedApp?.bundle_id === app.bundle_id && <article className="mt-4 rounded-lg border border-blue-200 p-4 dark:border-blue-800">
           <h3 className="font-semibold">{selectedApp.name}</h3>
           <p className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap break-words text-sm">{selectedApp.description || '説明文は未取得です。'}</p>
@@ -117,6 +118,7 @@ export default function KeywordExplorer() {
           </div>
         </li>)}</ol>}
       </section>}
+      <EvidenceCollector result={result} asa={result ? captureASA(result.term, result.country, cachedKeywords, cacheStatus) : null} />
     </div>
   )
 }

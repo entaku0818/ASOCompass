@@ -1,3 +1,4 @@
+import { analyzeCompetition } from '@/lib/competitionEvidence'
 import type { CachedKeyword, KeywordExploration } from '@/lib/api'
 
 export const MAX_EVIDENCE_QUERIES = 5
@@ -33,6 +34,7 @@ export function captureQuery(result: KeywordExploration, asa: ASAEvidence) {
     term: result.term, country: result.country, source: result.source, source_url: result.source_url,
     fetched_at: result.fetched_at,
     discovery: result.discovery ? { ...result.discovery } : null,
+    competition_observations: analyzeCompetition(result),
     demand: null, growth_rate: null, competition: null,
     asa: { ...asa },
     suggestions: result.suggestions.map(suggestion => ({ ...suggestion })),

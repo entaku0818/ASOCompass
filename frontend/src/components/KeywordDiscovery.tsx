@@ -97,8 +97,8 @@ export default function KeywordDiscovery({ country, onSelect }: { country: strin
     </li>
   }
   return <section className={`${panel} text-gray-900 dark:text-gray-100`} aria-label="国別キーワードの発見">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">ターゲットを探す：キーワード候補</h2><button type="button" className="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600" onClick={() => { setSnapshot(null); setLoading(true); setRevision(value => value + 1) }} disabled={loading}>候補を再取得</button></div>
-    <p className="mt-2 text-sm">国・ストアで選んだ{country.toUpperCase()}の語から、監視登録・アプリ選択なしで探索できます。語を選ぶ → 上位アプリ・競合を確認 → 判断材料に追加 → レポートをコピー。</p>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">狙い目を探す：キーワード候補</h2><button type="button" className="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600" onClick={() => { setSnapshot(null); setLoading(true); setRevision(value => value + 1) }} disabled={loading}>候補を再取得</button></div>
+    <p className="mt-2 text-sm">国・ストアで選んだ{country.toUpperCase()}の語から、監視登録・アプリ選択なしで探索できます。語を選ぶ → 上位アプリ・競争根拠を確認 → 判断材料に追加 → レポートをコピー。</p>
     <p className="mt-2 text-sm">ホット未検証：検索回数・需要の伸び・成長率は未取得です。サジェストの表示順や検索件数・順位は、人気や需要の根拠ではありません。</p>
     <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">起点テーマ：{themes.map(theme => theme.seed).join(' / ')}。用途を広く調べるための編集上の選択で、人気順ではありません。ターゲットは仮説です。ブランド名など用途と一致しない語も含まれるため、競合で関連性を確認してください。App Store検索候補の実応答から各テーマ最大6語、全体最大24語を表示します。</p>
     {(loading || !visible) && <p className="mt-4 text-sm" role="status">{country.toUpperCase()}の実データから候補を取得中…</p>}

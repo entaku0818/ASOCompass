@@ -142,7 +142,7 @@ type iTunesResult struct {
 	Price                     float64  `json:"price"`
 	Currency                  string   `json:"currency"`
 	AverageUserRating         float64  `json:"averageUserRating"`
-	UserRatingCount           int      `json:"userRatingCount"`
+	UserRatingCount           *int     `json:"userRatingCount"`
 	Version                   string   `json:"version"`
 	TrackViewURL              string   `json:"trackViewUrl"`
 	ArtworkURL512             string   `json:"artworkUrl512"`
@@ -391,21 +391,29 @@ func (s *AppStoreScraper) GetAppRankingWithCount(ctx context.Context, bundleID s
 }
 
 func (s *AppStoreScraper) convertToAppInfo(result *iTunesResult) *AppInfo {
-	releaseDate, _ := time.Parse("2006-01-02T15:04:05Z", result.ReleaseDate)
+	releaseDate, _ := time.Parse(time.RFC3339, result.ReleaseDate)
+	currentVersionReleaseDate, _ := time.Parse(time.RFC3339, result.CurrentVersionReleaseDate)
+	ratingCount := 0
+	ratingCountAvailable := result.UserRatingCount != nil && *result.UserRatingCount >= 0
+	if ratingCountAvailable {
+		ratingCount = *result.UserRatingCount
+	}
 
 	return &AppInfo{
-		BundleID:    result.BundleID,
-		Name:        result.TrackName,
-		Developer:   result.ArtistName,
-		Price:       result.Price,
-		Currency:    result.Currency,
-		Rating:      result.AverageUserRating,
-		RatingCount: result.UserRatingCount,
-		Version:     result.Version,
-		StoreURL:    result.TrackViewURL,
-		IconURL:     result.ArtworkURL512,
-		Description: result.Description,
-		ReleaseDate: releaseDate,
+		BundleID:                  result.BundleID,
+		Name:                      result.TrackName,
+		Developer:                 result.ArtistName,
+		Price:                     result.Price,
+		Currency:                  result.Currency,
+		Rating:                    result.AverageUserRating,
+		RatingCount:               ratingCount,
+		RatingCountAvailable:      ratingCountAvailable,
+		Version:                   result.Version,
+		StoreURL:                  result.TrackViewURL,
+		IconURL:                   result.ArtworkURL512,
+		Description:               result.Description,
+		ReleaseDate:               releaseDate,
+		CurrentVersionReleaseDate: currentVersionReleaseDate,
 	}
 }
 
