@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import KeywordExplorer from '@/components/KeywordExplorer'
-import { exploreKeyword, getKeywordIdeas, getKeywordCache, KeywordExploration, KeywordIdeas } from '@/lib/api'
+import { exploreKeyword, getKeywordIdeas, getKeywordCache, KeywordExploration } from '@/lib/api'
 
 jest.mock('@/lib/api', () => ({ exploreKeyword: jest.fn(), getKeywordIdeas: jest.fn(), getKeywordCache: jest.fn() }))
 const explore = exploreKeyword as jest.MockedFunction<typeof exploreKeyword>
@@ -63,27 +63,19 @@ it('shows search failures and genuine empty results distinctly', async () => {
   expect(screen.getByText(/関連ワードは未取得です/)).toBeInTheDocument()
 })
 
-it('shows AI unavailability without inventing proposals', async () => {
-  ideas.mockRejectedValue(new Error('AI提案は未取得です。現在AI接続を利用できません。'))
+it('collects search evidence across countries without calling AI', async () => {
+  explore.mockResolvedValueOnce(response()).mockResolvedValueOnce(response('budget', 'us'))
   render(<KeywordExplorer />)
-  fireEvent.change(screen.getByLabelText('アプリの用途・困りごと'), { target: { value: '支出記録を続けたい' } })
-  fireEvent.click(screen.getByRole('button', { name: '候補とASO案を提案' }))
-  expect(await screen.findByRole('alert')).toHaveTextContent('AI提案は未取得')
-  expect(screen.queryByText('タイトル案')).not.toBeInTheDocument()
-})
-
-it('presents hypotheses, concrete copy, reasons, priorities and exact ASA provenance separately', async () => {
-  const proposal: KeywordIdeas = { country: 'jp', purpose: '支出記録', candidates: [{ term: '家計簿', reason: '支出を記録する用途と一致する仮説' }], target: '一人暮らし', title: '家計簿ノート', subtitle: '毎日の支出をすぐ記録', keywords: ['家計簿', '支出'], screenshots: ['1枚目: 記録画面と入力の短さ'], priorities: [{ action: 'タイトルを検証', metric: '商品ページ転換率' }], source: 'Claude', fetched_at: '2026-11-29T01:00:00Z' }
-  ideas.mockResolvedValue(proposal)
-  cache.mockResolvedValue([{ keyword: '家計簿', country: 'jp', genre: '', popularity: 42, fetched_at: '2026-11-28T01:00:00Z' }, { keyword: '別の語', country: 'jp', genre: '', popularity: 99, fetched_at: '2026-11-28T01:00:00Z' }])
-  render(<KeywordExplorer />)
-  fireEvent.change(screen.getByLabelText('アプリの用途・困りごと'), { target: { value: '支出記録' } })
-  fireEvent.click(screen.getByRole('button', { name: '候補とASO案を提案' }))
-  expect(await screen.findByText('家計簿ノート')).toBeInTheDocument()
-  expect(screen.getByText(/AIによる仮説・文案です/)).toBeInTheDocument()
-  expect(screen.getByText(/Apple Search Ads popularity 42/)).toBeInTheDocument()
-  expect(screen.queryByText(/popularity 99/)).not.toBeInTheDocument()
-  expect(screen.getByText(/確認指標: 商品ページ転換率/)).toBeInTheDocument()
-  await act(async () => { fireEvent.change(screen.getByLabelText('国・ストア'), { target: { value: 'us' } }) })
-  expect(screen.queryByText('家計簿ノート')).not.toBeInTheDocument()
+  submit()
+  await screen.findByText('「家計簿」の検索結果 — 日本')
+  fireEvent.click(screen.getByRole('button', { name: '判断材料に追加' }))
+  fireEvent.change(screen.getByLabelText('国・ストア'), { target: { value: 'us' } })
+  submit('budget')
+  await screen.findByText('「budget」の検索結果 — アメリカ')
+  fireEvent.click(screen.getByRole('button', { name: '判断材料に追加' }))
+  expect(screen.getByText('保存済み 2 / 5検索')).toBeInTheDocument()
+  const preview = screen.getByLabelText('判断用レポートのプレビュー（手動コピー可）') as HTMLTextAreaElement
+  expect(JSON.parse(preview.value).queries.map((query: { country: string }) => query.country)).toEqual(['jp', 'us'])
+  expect(ideas).not.toHaveBeenCalled()
+  expect(screen.queryByRole('button', { name: '候補とASO案を提案' })).not.toBeInTheDocument()
 })
