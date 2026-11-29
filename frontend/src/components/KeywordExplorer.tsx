@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { exploreKeyword, ExplorationApp, KeywordExploration, getKeywordCache, CachedKeyword } from '@/lib/api'
+import KeywordDiscovery from '@/components/KeywordDiscovery'
+import type { DiscoveryEvidence } from '@/lib/discoveryEvidence'
 import EvidenceCollector from '@/components/EvidenceCollector'
 import { captureASA } from '@/lib/asoEvidence'
 
@@ -42,13 +44,16 @@ export default function KeywordExplorer() {
   }
 
   useEffect(() => () => { searchRequest.current?.abort() }, [])
+  useEffect(() => {
+    if (result?.discovery) document.getElementById('keyword-results')?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [result])
 
   function resetSearch() {
     searchRequest.current?.abort()
     searchRequest.current = null
     setResult(null); setSelectedApp(null); setError(''); setSearching(false)
   }
-  async function search(value: string, searchCountry = country) {
+  async function search(value: string, searchCountry = country, discovery?: DiscoveryEvidence) {
     const query = value.trim()
     if (!query) return
     resetSearch()
@@ -58,7 +63,7 @@ export default function KeywordExplorer() {
     setSearching(true)
     try {
       const data = await exploreKeyword(query, searchCountry, controller.signal)
-      if (searchRequest.current === controller && !controller.signal.aborted) setResult(data)
+      if (searchRequest.current === controller && !controller.signal.aborted) setResult({ ...data, discovery })
     } catch (err) {
       if (searchRequest.current === controller && !controller.signal.aborted) setError(err instanceof Error ? err.message : '検索結果は未取得です。再試行してください。')
     } finally {
@@ -84,16 +89,18 @@ export default function KeywordExplorer() {
         </form>
         <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">App Store（iOS）を対象に、iTunes Search APIの取得順を表示します。端末のApp Store検索順位と一致する保証はありません。</p>
       </section>
+      <KeywordDiscovery country={country} onSelect={(keyword, evidence) => { void search(keyword, country, evidence) }} />
       {searching && <p role="status">検索結果を取得中です…</p>}
       {error && <p role="alert" className="text-red-600 dark:text-red-400">{error}</p>}
       <EvidenceCollector result={result} asa={result ? captureASA(result.term, result.country, cachedKeywords, cacheStatus) : null} />
       {result && <section className={panel}>
-        <h2 className="text-lg font-semibold">「{result.term}」の検索結果 — {countryName(result.country)}</h2>
+        <h2 id="keyword-results" className="text-lg font-semibold">「{result.term}」の検索結果 — {countryName(result.country)}</h2>
         <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">出典: <a href={safeURL(result.source_url)} target="_blank" rel="noreferrer" className="underline">{result.source}</a> / 取得時刻: {timestamp(result.fetched_at)} / 取得件数: {result.results.length}件（市場全体の競合数ではありません）</p>
         <div className="my-4 rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800">
           需要: 未取得 / 需要の伸び・成長率: 未取得 / 競合指標: 未取得
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">単発の検索結果から需要や伸びを推定していません。競合の観測根拠として、下記に取得順・アプリ名・評価数を表示します。難易度スコアは未取得です。</p>
         </div>
+        {result.discovery && <p className="mt-2 text-sm">発見元: {result.discovery.source} / {result.discovery.assessment === 'hot_unverified' ? 'ホット未検証' : 'ASA人気度の参考値'}。発見時の根拠は判断材料への追加・コピーにも含まれます。</p>}
         {renderPopularity(result.term)}
         <h3 className="mt-4 font-medium">関連ワード</h3>
         {result.suggestions_error ? <p className="mt-2 text-sm" role="status">関連ワードは未取得です。検索結果は利用できます。</p> : result.suggestions.length === 0 ? <p className="mt-2 text-sm text-gray-500">関連ワードは見つかりませんでした。</p> : <div className="mt-2 flex flex-wrap gap-2">{result.suggestions.map(suggestion => <button key={suggestion.term} className="rounded-full bg-blue-50 px-3 py-1.5 text-sm text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" onClick={() => void search(suggestion.term, result.country)}>{suggestion.term}</button>)}</div>}

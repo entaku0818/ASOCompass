@@ -806,7 +806,7 @@ type Tab = 'explore' | 'keywords' | 'rankings' | 'trend' | 'countries'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'explore', label: 'キーワード探索' },
-  { id: 'keywords', label: '人気キーワード' },
+  { id: 'keywords', label: 'ASA・関連検索' },
   { id: 'rankings', label: 'App Store ランキング' },
   { id: 'trend', label: 'ランキングトレンド' },
   { id: 'countries', label: '国別比較' },
@@ -866,7 +866,7 @@ export default function PopularKeywordsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">キーワード探索</h1>
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-            キーワードと国から上位アプリを調べる。監視登録なしで、その場で探索できます。
+            国別の候補からターゲットを探し、キーワードの上位アプリを比較。監視登録なしで使えます。
           </p>
         </div>
       </div>

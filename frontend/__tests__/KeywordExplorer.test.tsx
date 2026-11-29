@@ -1,9 +1,9 @@
 import '@testing-library/jest-dom'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import KeywordExplorer from '@/components/KeywordExplorer'
-import { exploreKeyword, getKeywordIdeas, getKeywordCache, KeywordExploration } from '@/lib/api'
+import { exploreKeyword, getKeywordIdeas, getKeywordCache, getAppStoreSuggestions, KeywordExploration } from '@/lib/api'
 
-jest.mock('@/lib/api', () => ({ exploreKeyword: jest.fn(), getKeywordIdeas: jest.fn(), getKeywordCache: jest.fn() }))
+jest.mock('@/lib/api', () => ({ exploreKeyword: jest.fn(), getKeywordIdeas: jest.fn(), getKeywordCache: jest.fn(), getAppStoreSuggestions: jest.fn() }))
 const explore = exploreKeyword as jest.MockedFunction<typeof exploreKeyword>
 const ideas = getKeywordIdeas as jest.MockedFunction<typeof getKeywordIdeas>
 const cache = getKeywordCache as jest.MockedFunction<typeof getKeywordCache>
@@ -12,7 +12,7 @@ function submit(term = '家計簿') {
   fireEvent.change(screen.getByLabelText('キーワード'), { target: { value: term } })
   fireEvent.click(screen.getByRole('button', { name: '上位アプリを検索' }))
 }
-beforeEach(() => { jest.resetAllMocks(); cache.mockResolvedValue([]) })
+beforeEach(() => { jest.resetAllMocks(); cache.mockResolvedValue([]); (getAppStoreSuggestions as jest.Mock).mockResolvedValue([]) })
 
 it('shows actual context, unavailable values and drills through related terms and apps without registration', async () => {
   explore.mockResolvedValue(response())
@@ -78,4 +78,18 @@ it('collects search evidence across countries without calling AI', async () => {
   expect(JSON.parse(preview.value).queries.map((query: { country: string }) => query.country)).toEqual(['jp', 'us'])
   expect(ideas).not.toHaveBeenCalled()
   expect(screen.queryByRole('button', { name: '候補とASO案を提案' })).not.toBeInTheDocument()
+})
+
+
+it('preserves discovery provenance through search and copied evidence', async () => {
+  (getAppStoreSuggestions as jest.Mock).mockResolvedValue([{ term: '録音 会議' }])
+  explore.mockResolvedValue(response('録音 会議'))
+  render(<KeywordExplorer />)
+  const discoveryButton = await screen.findByRole('button', { name: '録音 会議をJPで探索' })
+  fireEvent.click(discoveryButton)
+  await screen.findByText('「録音 会議」の検索結果 — 日本')
+  fireEvent.click(screen.getByRole('button', { name: '判断材料に追加' }))
+  const report = JSON.parse((screen.getByLabelText('判断用レポートのプレビュー（手動コピー可）') as HTMLTextAreaElement).value)
+  expect(report.queries[0].discovery).toEqual(expect.objectContaining({ term: '録音 会議', country: 'jp', assessment: 'hot_unverified', popularity: null }))
+  expect(report.queries[0].growth_rate).toBeNull()
 })

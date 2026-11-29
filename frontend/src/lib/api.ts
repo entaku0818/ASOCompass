@@ -1,3 +1,5 @@
+import type { DiscoveryEvidence } from '@/lib/discoveryEvidence'
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://aso-api-671942133800.asia-northeast1.run.app'
 const DB_MANAGER_URL = process.env.NEXT_PUBLIC_DB_MANAGER_URL || 'https://db-manager-te5er5txcq-an.a.run.app'
 
@@ -839,6 +841,7 @@ export type ExplorationApp = {
 }
 
 export type KeywordExploration = {
+  discovery?: DiscoveryEvidence
   term: string
   country: string
   source: string
