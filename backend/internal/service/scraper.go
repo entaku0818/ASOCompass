@@ -64,7 +64,14 @@ func (s *ScraperService) FetchAppInfo(ctx context.Context, bundleID string, plat
 	case model.PlatformIOS:
 		return s.appStoreScraper.GetAppInfo(ctx, bundleID, country)
 	case model.PlatformAndroid:
-		return s.googlePlayScraper.GetAppInfo(ctx, bundleID, country)
+		id, direct, err := scraper.GooglePlayAppID(bundleID)
+		if err != nil {
+			return nil, err
+		}
+		if !direct {
+			return nil, fmt.Errorf("invalid Google Play package ID")
+		}
+		return s.googlePlayScraper.GetAppInfo(ctx, id, country)
 	default:
 		return nil, fmt.Errorf("unsupported platform: %s", platform)
 	}
@@ -489,7 +496,7 @@ func (s *ScraperService) SearchApps(ctx context.Context, keyword string, platfor
 	case model.PlatformIOS:
 		return s.appStoreScraper.SearchKeyword(ctx, keyword, country, limit)
 	case model.PlatformAndroid:
-		return s.googlePlayScraper.SearchKeyword(ctx, keyword, country, limit)
+		return s.googlePlayScraper.SearchAppsForAddition(ctx, keyword, country, limit)
 	default:
 		return nil, fmt.Errorf("unsupported platform: %s", platform)
 	}
