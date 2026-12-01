@@ -844,6 +844,7 @@ export type ExplorationApp = {
 }
 
 export type KeywordExploration = {
+  platform?: 'ios' | 'android'
   discovery?: DiscoveryEvidence
   term: string
   country: string
@@ -881,9 +882,11 @@ async function readExplorationResponse<T>(response: Response): Promise<T> {
   return response.json()
 }
 
-export async function exploreKeyword(term: string, country: string, signal?: AbortSignal): Promise<KeywordExploration> {
-  const params = new URLSearchParams({ term, country })
-  return readExplorationResponse(await fetch(`${API_BASE_URL}/api/public/keyword-explore?${params}`, { signal }))
+export async function exploreKeyword(term: string, country: string, signal?: AbortSignal, platform: 'ios' | 'android' = 'ios'): Promise<KeywordExploration> {
+  const params = new URLSearchParams({ term, country, platform })
+  const data = await readExplorationResponse<KeywordExploration>(await fetch(`${API_BASE_URL}/api/public/keyword-explore?${params}`, { signal }))
+  if ((data.platform || 'ios') !== platform) throw new Error('指定したストアの結果は未取得です。時間をおいて再試行してください。')
+  return data
 }
 
 export async function getKeywordIdeas(purpose: string, country: string, signal?: AbortSignal): Promise<KeywordIdeas> {

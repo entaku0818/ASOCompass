@@ -97,3 +97,30 @@ func TestIdeasQuotaBoundsPaidCalls(t *testing.T) {
 		t.Fatalf("paid calls: %d", svc.calls)
 	}
 }
+
+type multiSpotService struct {
+	spotService
+	platform string
+}
+
+func (s *multiSpotService) ExplorePlatform(_ context.Context, term, country, platform string) (*service.Exploration, error) {
+	s.platform = platform
+	return &service.Exploration{Term: term, Country: country, Platform: platform}, nil
+}
+func TestExplorePlatformValidationAndDispatch(t *testing.T) {
+	svc := &multiSpotService{}
+	h := NewExplorationHandler(svc)
+	for _, tc := range []struct {
+		value  string
+		status int
+	}{{"android", 200}, {"ios", 200}, {"windows", 400}} {
+		w := httptest.NewRecorder()
+		h.Explore(w, httptest.NewRequest(http.MethodGet, "/?term=notes&country=jp&platform="+tc.value, nil))
+		if w.Code != tc.status {
+			t.Fatalf("%s: %d %s", tc.value, w.Code, w.Body.String())
+		}
+		if tc.status == 200 && svc.platform != tc.value {
+			t.Fatal("wrong platform dispatch")
+		}
+	}
+}

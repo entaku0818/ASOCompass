@@ -28,6 +28,7 @@ type ExplorationApp struct {
 
 // Unavailable measurements remain null: neither search count nor suggestion order is demand.
 type Exploration struct {
+	Platform         string                      `json:"platform"`
 	Term             string                      `json:"term"`
 	Country          string                      `json:"country"`
 	Source           string                      `json:"source"`
@@ -82,6 +83,24 @@ func NewExplorationService(ai *CaptionService) *ExplorationService {
 func (s *ExplorationService) IsConfigured() bool { return s.ai != nil && s.ai.IsConfigured() }
 
 func (s *ExplorationService) Explore(ctx context.Context, term, country string) (*Exploration, error) {
+	return s.ExplorePlatform(ctx, term, country, "ios")
+}
+
+func (s *ExplorationService) ExplorePlatform(ctx context.Context, term, country, platform string) (*Exploration, error) {
+	if platform != "ios" && platform != "android" {
+		return nil, fmt.Errorf("unsupported platform")
+	}
+	search, hintFetcher := s.searcher.SearchKeyword, s.hints
+	source := "iTunes Search API"
+	params := url.Values{"term": {term}, "country": {country}, "media": {"software"}, "limit": {"50"}}
+	sourceURL := "https://itunes.apple.com/search?" + params.Encode()
+	if platform == "android" {
+		play := scraper.NewGooglePlayScraper()
+		search, hintFetcher = play.SearchKeywordEvidence, play.FetchSuggestions
+		source = "Google Play Web search (public HTML)"
+		sourceURL = "https://play.google.com/store/search?" + url.Values{"q": {term}, "c": {"apps"}, "hl": {scraper.GooglePlayLanguage(country)}, "gl": {strings.ToUpper(country)}}.Encode()
+	}
+
 	// Search and autocomplete are independent; autocomplete failure must not hide valid search results.
 	type hintResult struct {
 		suggestions []scraper.KeywordSuggestion
@@ -89,16 +108,15 @@ func (s *ExplorationService) Explore(ctx context.Context, term, country string) 
 	}
 	hints := make(chan hintResult, 1)
 	go func() {
-		v, err := s.hints(ctx, term, country)
+		v, err := hintFetcher(ctx, term, country)
 		hints <- hintResult{v, err}
 	}()
-	results, err := s.searcher.SearchKeyword(ctx, term, country, 50)
+	results, err := search(ctx, term, country, 50)
 	if err != nil {
 		return nil, err
 	}
-	params := url.Values{"term": {term}, "country": {country}, "media": {"software"}, "limit": {"50"}}
 	response := &Exploration{
-		Term: term, Country: country, Source: "iTunes Search API", SourceURL: "https://itunes.apple.com/search?" + params.Encode(),
+		Platform: platform, Term: term, Country: country, Source: source, SourceURL: sourceURL,
 		FetchedAt: time.Now().UTC(), Results: make([]ExplorationApp, 0, len(results)), Suggestions: []scraper.KeywordSuggestion{},
 	}
 	for _, result := range results {
@@ -113,7 +131,7 @@ func (s *ExplorationService) Explore(ctx context.Context, term, country string) 
 	select {
 	case v := <-hints:
 		if v.err != nil {
-			response.SuggestionsError = "関連ワードは未取得です。App Storeサジェストの取得に失敗しました。"
+			response.SuggestionsError = "関連ワードは未取得です。ストアサジェストの取得に失敗しました。"
 		} else if v.suggestions != nil {
 			response.Suggestions = v.suggestions
 		}

@@ -13,7 +13,7 @@ export default function CompetitionEvidence({ result }: { result: KeywordExplora
     <h3 className="text-lg font-semibold">狙い目を探す：競争の観測根拠</h3>
     <p className="mt-2 text-sm">上位の競争を比べる代理指標です。評価件数が少ない・タイトルに語がないだけでは、勝てる確率・需要・競争の強弱は判断できません。自アプリとの相性は未確認です。</p>
     <p className="mt-2 text-xs">対象国：{result.country.toUpperCase()} / 検索語：{result.term} / 取得：{date(result.fetched_at)} / <a className="underline" href={safeURL} target="_blank" rel="noreferrer">出典：{result.source}</a></p>
-    <p className="mt-1 text-xs">母数：取得{evidence.total_returned}件のうち上位{evidence.sample_size}件（最大10件）。iTunes取得順・検索上限50件、端末App Store順位ではありません。比較する場合は同じ国・検索条件・時点をそろえてください。</p>
+    <p className="mt-1 text-xs">母数：取得{evidence.total_returned}件のうち上位{evidence.sample_size}件（最大10件）。{result.source}の取得順・検索上限50件、端末ストアの自然順位ではありません。比較する場合は同じ国・検索条件・時点をそろえてください。</p>
     <dl className="mt-4 grid gap-3 sm:grid-cols-2">
       <div className="rounded-lg bg-white p-3 dark:bg-gray-800"><dt className="font-semibold">評価件数（レビュー本文数ではありません）</dt><dd className="mt-1 text-sm">中央値 {number(evidence.rating_count.median)}件 / 範囲 {number(evidence.rating_count.min)}〜{number(evidence.rating_count.max)}件</dd><dd className="mt-1 text-xs">観測 {evidence.rating_count.observed_count} / {evidence.sample_size}件、未取得 {evidence.rating_count.missing_count}件。需要の指標ではありません。</dd></div>
       <div className="rounded-lg bg-white p-3 dark:bg-gray-800"><dt className="font-semibold">タイトルのキーワード照合</dt><dd className="mt-1 text-sm">一致 {evidence.title_match.matched}件 / 不一致 {evidence.title_match.unmatched}件 / 判定不可 {evidence.title_match.unknown}件</dd><dd className="mt-1 text-xs">照合語：{evidence.title_match.tokens.join(' / ') || 'なし'}。{evidence.title_match.method}。意味的な用途適合の判定ではありません。</dd></div>

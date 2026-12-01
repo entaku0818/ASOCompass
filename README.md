@@ -102,3 +102,11 @@ cd macos && swiftlint lint
 - [Frontend README](./frontend/README.md) - UI 開発・起動方法
 - [GCP セットアップ](./docs/gcp-setup.md) - Cloud Run, Cloud SQL 設定
 - [Firebase セットアップ](./docs/firebase-setup.md) - Firebase Hosting 設定
+
+## Google Play（Android）のスポット探索
+
+`/popular-keywords` の「狙い目を探す」でストアをGoogle Playに切り替え、国と語を指定できます。既存Androidアプリ登録・監視は保持しています。Google Play公開Web検索のリンク取得順を表示し、実機の広告を除く自然順位とは区別します。出典・国・取得時刻・ストアを競合根拠とコピー用レポートへ保持します。
+
+`GET /api/public/keyword-explore?term=読み上げ&country=jp&platform=android`（省略時は従来どおりios）。検索は最大50件、詳細掲載の取得は先頭最大10件・同時最大3件に限定。評価件数が取得できたアプリのみ中央値の母数に含めます。Google Playの公開ページ構造変更・取得制限では一部情報や関連語が欠測になります。日付・需要・人気度・成長率は未取得で、iOSのASA値は適用しません。Androidの発見候補一覧は未対応のためiOS候補を混在させません。Androidレビュー本文収集は既存処理が未実装です。
+
+追加AI・有料データAPI・ストア書込みはありません。Google Play Developer APIは自アプリの配信管理用で、今回の公開競合検索は公式検索APIではなく公開Webページ取得です。

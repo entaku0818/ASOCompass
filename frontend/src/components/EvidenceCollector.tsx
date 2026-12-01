@@ -8,8 +8,8 @@ const field = 'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 
 const labels: { key: keyof ListingContext; label: string; placeholder: string }[] = [
   { key: 'purpose', label: 'アプリの用途・困りごと', placeholder: '誰が何に困り、アプリのどの機能で解決するか' },
   { key: 'title', label: '現在のタイトル（任意）', placeholder: '現在ストアに掲載しているタイトル' },
-  { key: 'subtitle', label: '現在のサブタイトル（任意）', placeholder: '現在のサブタイトル' },
-  { key: 'keywords', label: '現在のkeywords（任意）', placeholder: '現在のキーワード欄' },
+  { key: 'subtitle', label: 'サブタイトル / Google Playの短い説明（任意）', placeholder: '現在のサブタイトル' },
+  { key: 'keywords', label: '現在のkeywords（iOSのみ・任意）', placeholder: '現在のキーワード欄' },
   { key: 'screenshots', label: 'スクリーンショット・補足メモ（任意）', placeholder: '現在の各画像の内容、訴求、その他相談したいこと' },
 ]
 

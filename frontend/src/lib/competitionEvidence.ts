@@ -58,7 +58,7 @@ export function analyzeCompetition(result: KeywordExploration) {
   ]
   return {
     sample_size: sample.length, total_returned: result.results.length,
-    provenance: { term: result.term, country: result.country, source: result.source, source_url: result.source_url, fetched_at: result.fetched_at, selection: 'iTunes Search API取得順の上位最大10件', request_limit: 50 },
+    provenance: { term: result.term, country: result.country, source: result.source, source_url: result.source_url, fetched_at: result.fetched_at, platform: result.platform || 'ios', selection: `${result.source}取得順の上位最大10件`, request_limit: 50 },
     rating_count: { observed_count: reviews.length, missing_count: sample.length - reviews.length, median, min: reviews.length ? reviews[0] : null, max: reviews.length ? reviews[reviews.length - 1] : null },
     title_match: { tokens, method: TITLE_METHOD, matched, unmatched, unknown },
     dates: { current_version_release_date: { observed_count: updates, missing_count: sample.length - updates }, release_date: { observed_count: releases, missing_count: sample.length - releases } },
@@ -66,7 +66,7 @@ export function analyzeCompetition(result: KeywordExploration) {
     guardrails: [
       '競争の代理指標です。少ない評価件数やタイトルの語句不一致から、勝てる確率・競争の弱さ・需要を判断しません。',
       '評価件数はレビュー本文の件数ではありません。国のストアでAPIが返した累積評価件数です。取得件数は市場全体の競合数ではありません。',
-      '候補を比較する場合は同じ国・iOS・iTunes Search API・取得上限50件・先頭最大10件という条件と取得時刻をそろえて確認してください。時点の違いも記録します。',
+      '候補を比較する場合は同じ国・同じストア・同じ取得元・取得上限50件・先頭最大10件という条件と取得時刻をそろえて確認してください。時点の違いも記録します。',
       '自アプリ未選択の条件付き訴求案です。自アプリとの相性、機能優位性、需要、需要の伸びは未判定です。',
     ],
   }

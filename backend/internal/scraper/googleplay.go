@@ -4,12 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -38,8 +40,8 @@ func (s *GooglePlayScraper) GetAppInfo(ctx context.Context, bundleID string, cou
 	appURL := fmt.Sprintf(
 		"https://play.google.com/store/apps/details?id=%s&hl=%s&gl=%s",
 		url.QueryEscape(bundleID),
-		url.QueryEscape(country),
-		url.QueryEscape(country),
+		url.QueryEscape(GooglePlayLanguage(country)),
+		url.QueryEscape(strings.ToUpper(country)),
 	)
 
 	req, err := http.NewRequestWithContext(ctx, "GET", appURL, nil)
@@ -82,8 +84,8 @@ func (s *GooglePlayScraper) SearchKeyword(ctx context.Context, keyword string, c
 	searchURL := fmt.Sprintf(
 		"https://play.google.com/store/search?q=%s&c=apps&hl=%s&gl=%s",
 		url.QueryEscape(keyword),
-		url.QueryEscape(country),
-		url.QueryEscape(country),
+		url.QueryEscape(GooglePlayLanguage(country)),
+		url.QueryEscape(strings.ToUpper(country)),
 	)
 
 	req, err := http.NewRequestWithContext(ctx, "GET", searchURL, nil)
@@ -109,6 +111,34 @@ func (s *GooglePlayScraper) SearchKeyword(ctx context.Context, keyword string, c
 	}
 
 	return s.parseSearchResults(string(body), limit)
+}
+
+// SearchKeywordEvidence enriches only a selected spot search; scheduled monitoring stays lightweight.
+func (s *GooglePlayScraper) SearchKeywordEvidence(ctx context.Context, keyword, country string, limit int) ([]SearchResult, error) {
+	results, err := s.SearchKeyword(ctx, keyword, country, limit)
+	if err != nil {
+		return nil, err
+	}
+	// Enrich only the evidence sample, with bounded concurrency. Do not fetch every candidate.
+	var wg sync.WaitGroup
+	slots := make(chan struct{}, 3)
+	for i := 0; i < len(results) && i < 10; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			select {
+			case slots <- struct{}{}:
+			case <-ctx.Done():
+				return
+			}
+			defer func() { <-slots }()
+			if detail, e := s.GetAppInfo(ctx, results[i].AppInfo.BundleID, country); e == nil {
+				results[i].AppInfo = *detail
+			}
+		}(i)
+	}
+	wg.Wait()
+	return results, nil
 }
 
 // GetReviews fetches reviews from Google Play
@@ -172,12 +202,15 @@ func (s *GooglePlayScraper) parseAppPage(bundleID, html, storeURL string) (*AppI
 					app.Developer = name
 				}
 			}
+			if image, ok := jsonData["image"].(string); ok {
+				app.IconURL = image
+			}
 			if rating, ok := jsonData["aggregateRating"].(map[string]interface{}); ok {
-				if ratingValue, ok := rating["ratingValue"].(float64); ok {
-					app.Rating = ratingValue
+				if value, err := strconv.ParseFloat(fmt.Sprint(rating["ratingValue"]), 64); err == nil {
+					app.Rating = value
 				}
-				if ratingCount, ok := rating["ratingCount"].(float64); ok {
-					app.RatingCount = int(ratingCount)
+				if count, err := strconv.Atoi(fmt.Sprint(rating["ratingCount"])); err == nil && count >= 0 {
+					app.RatingCount, app.RatingCountAvailable = count, true
 				}
 			}
 		}
@@ -189,6 +222,9 @@ func (s *GooglePlayScraper) parseAppPage(bundleID, html, storeURL string) (*AppI
 		app.IconURL = matches[1]
 	}
 
+	if app.Name == "" {
+		return nil, fmt.Errorf("unrecognized Google Play app page")
+	}
 	return app, nil
 }
 
@@ -232,7 +268,43 @@ func (s *GooglePlayScraper) parseSearchResults(html string, limit int) ([]Search
 		s.enrichAppFromHTML(html, &results[i].AppInfo)
 	}
 
+	// Restrict names to the matching visible card rather than unrelated page text.
+	cards := regexp.MustCompile(`(?s)<a\b[^>]*href="/store/apps/details\?id=([a-zA-Z0-9_.]+)[^"]*"[^>]*>(.*?)</a>`).FindAllStringSubmatch(html, -1)
+	for i := range results {
+		for _, card := range cards {
+			if card[1] == results[i].AppInfo.BundleID {
+				if m := gpNameRe.FindStringSubmatch(card[2]); len(m) > 1 {
+					results[i].AppInfo.Name = htmlText(m[1])
+				}
+				if m := regexp.MustCompile(`<span[^>]*class="[^"]*wMUdtb[^"]*"[^>]*>([^<]+)</span>`).FindStringSubmatch(card[2]); len(m) > 1 {
+					results[i].AppInfo.Developer = htmlText(m[1])
+				}
+				break
+			}
+		}
+	}
+	if len(results) == 0 {
+		return nil, fmt.Errorf("unrecognized Google Play response")
+	}
 	return results, nil
+}
+
+func htmlText(s string) string { return html.UnescapeString(strings.TrimSpace(s)) }
+
+// GooglePlayLanguage maps storefront country codes to supported language tags.
+func GooglePlayLanguage(country string) string {
+	switch strings.ToLower(country) {
+	case "jp":
+		return "ja"
+	case "us", "gb":
+		return "en"
+	case "kr":
+		return "ko"
+	case "cn":
+		return "zh-CN"
+	default:
+		return strings.ToLower(country)
+	}
 }
 
 // enrichAppFromHTML tries to extract additional app info from HTML
@@ -270,7 +342,7 @@ func (s *GooglePlayScraper) FetchSuggestions(ctx context.Context, term, country 
 	apiURL := fmt.Sprintf(
 		"https://market.android.com/suggest/SuggRequest?json=1&c=3&query=%s&hl=%s&gl=%s",
 		url.QueryEscape(term),
-		url.QueryEscape(country),
+		url.QueryEscape(GooglePlayLanguage(country)),
 		url.QueryEscape(strings.ToUpper(country)),
 	)
 	req, err := http.NewRequestWithContext(ctx, "GET", apiURL, nil)

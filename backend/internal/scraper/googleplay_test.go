@@ -231,3 +231,29 @@ func TestParseRatingCount(t *testing.T) {
 		})
 	}
 }
+
+func TestGooglePlayObservedCardNamesAndLanguage(t *testing.T) {
+	s := NewGooglePlayScraper()
+	results, err := s.parseSearchResults(`<html><a href="/store/apps/details?id=com.one"><span class="DdYX5">PDF &amp; Reader</span><span class="wMUdtb">Maker</span></a><a href="/store/apps/details?id=com.two"><span class="DdYX5">Second</span></a></html>`, 50)
+	if err != nil || len(results) != 2 || results[0].AppInfo.Name != "PDF & Reader" || results[1].AppInfo.Name != "Second" {
+		t.Fatalf("wrong card evidence: %+v %v", results, err)
+	}
+	if results[0].AppInfo.RatingCountAvailable {
+		t.Fatal("missing count must not become zero")
+	}
+	for country, lang := range map[string]string{"jp": "ja", "kr": "ko", "us": "en", "gb": "en", "de": "de"} {
+		if GooglePlayLanguage(country) != lang {
+			t.Fatal(country)
+		}
+	}
+	if _, err := s.parseSearchResults("upstream blocked", 50); err == nil {
+		t.Fatal("blocked response presented as empty success")
+	}
+}
+
+func TestGooglePlayStringRatingCounts(t *testing.T) {
+	app, err := NewGooglePlayScraper().parseAppPage("com.one", `<script type="application/ld+json">{"name":"Real","aggregateRating":{"ratingValue":"4.6","ratingCount":"83813"}}</script>`, "https://play.google.com/store/apps/details?id=com.one")
+	if err != nil || !app.RatingCountAvailable || app.RatingCount != 83813 || app.Rating != 4.6 {
+		t.Fatalf("lost real string count: %+v %v", app, err)
+	}
+}

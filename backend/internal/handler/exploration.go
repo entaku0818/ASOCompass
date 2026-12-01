@@ -89,16 +89,35 @@ func (h *ExplorationHandler) Explore(w http.ResponseWriter, r *http.Request) {
 		respondError(w, http.StatusBadRequest, "1〜100文字のキーワードと対応する国を指定してください")
 		return
 	}
+	platform := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("platform")))
+	if platform == "" {
+		platform = "ios"
+	}
+	if platform != "ios" && platform != "android" {
+		respondError(w, http.StatusBadRequest, "対応するストアを指定してください")
+		return
+	}
 	if !acquireExploration(w, &h.searchQuota, h.searchSlots) {
 		return
 	}
 	defer func() { <-h.searchSlots }()
 	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
 	defer cancel()
-	result, err := h.service.Explore(ctx, term, country)
+	var result *service.Exploration
+	var err error
+	if multi, ok := h.service.(interface {
+		ExplorePlatform(context.Context, string, string, string) (*service.Exploration, error)
+	}); ok {
+		result, err = multi.ExplorePlatform(ctx, term, country, platform)
+	} else if platform == "ios" {
+		result, err = h.service.Explore(ctx, term, country)
+	} else {
+		respondError(w, http.StatusServiceUnavailable, "このストアは現在利用できません")
+		return
+	}
 	if err != nil {
 		log.Printf("keyword exploration failed: %v", err)
-		respondError(w, http.StatusBadGateway, "検索結果は未取得です。App Store検索の取得に失敗しました。再試行してください")
+		respondError(w, http.StatusBadGateway, "検索結果は未取得です。ストア検索の取得に失敗しました。再試行してください")
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
