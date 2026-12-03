@@ -11,3 +11,9 @@ it('accepts Android provenance and keeps legacy iOS default responses compatible
  await expect(exploreKeyword('notes', 'jp', undefined, 'android')).resolves.toEqual({ platform: 'android' })
  await expect(exploreKeyword('notes', 'jp')).resolves.toEqual({ source: 'iTunes Search API' })
 })
+
+it('normalizes real Go scraper app metadata for URL autofill', async () => {
+ const { fetchAppInfo } = await import('@/lib/api')
+ global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ Name:'Example', BundleID:'com.example.app', StoreURL:'https://play.google.com/store/apps/details?id=com.example.app' }) })
+ await expect(fetchAppInfo('com.example.app','android')).resolves.toEqual(expect.objectContaining({name:'Example',bundle_id:'com.example.app',platform:'android'}))
+})

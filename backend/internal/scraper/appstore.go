@@ -159,8 +159,13 @@ func (s *AppStoreScraper) GetAppInfo(ctx context.Context, bundleID string, count
 		country = "jp"
 	}
 
+	lookupKey := "bundleId"
+	if _, err := strconv.ParseUint(bundleID, 10, 64); err == nil {
+		lookupKey = "id"
+	}
 	apiURL := fmt.Sprintf(
-		"https://itunes.apple.com/lookup?bundleId=%s&country=%s",
+		"https://itunes.apple.com/lookup?%s=%s&country=%s",
+		lookupKey,
 		url.QueryEscape(bundleID),
 		url.QueryEscape(country),
 	)

@@ -6,21 +6,22 @@ import Foundation
 
 // MARK: - AppState Tests
 
-// 各テストが共有の UserDefaults.standard を読み書きするため並列実行不可
+// 認証テストは実アプリの認証情報に触れない専用ストアを使う。
 @Suite("AppState", .serialized)
 struct AppStateTests {
 
     @Test("初期状態: token がなければ非アクティブ")
     func initialState() {
-        UserDefaults.standard.removeObject(forKey: "jwt_token")
-        let state = AppState()
+        let defaults = UserDefaults(suiteName: "ASOCompassTests.\(UUID().uuidString)")!
+        let state = AppState(credentials: CredentialStore(defaults: defaults))
         #expect(state.isActivated == false)
         #expect(state.token == "")
     }
 
     @Test("activate: 全フィールドが設定される")
     func activate() {
-        let state = AppState()
+        let defaults = UserDefaults(suiteName: "ASOCompassTests.\(UUID().uuidString)")!
+        let state = AppState(credentials: CredentialStore(defaults: defaults))
         state.activate(token: "tok123", email: "user@example.com", key: "ASOT-AAAA-BBBB-CCCC")
 
         #expect(state.isActivated == true)
@@ -33,19 +34,21 @@ struct AppStateTests {
 
     @Test("activate: UserDefaults に永続化される")
     func activatePersists() {
-        let state = AppState()
+        let defaults = UserDefaults(suiteName: "ASOCompassTests.\(UUID().uuidString)")!
+        let state = AppState(credentials: CredentialStore(defaults: defaults))
         state.activate(token: "tok123", email: "user@example.com", key: "ASOT-AAAA-BBBB-CCCC")
 
-        #expect(UserDefaults.standard.string(forKey: "jwt_token") == "tok123")
-        #expect(UserDefaults.standard.string(forKey: "user_email") == "user@example.com")
-        #expect(UserDefaults.standard.string(forKey: "license_key") == "ASOT-AAAA-BBBB-CCCC")
+        #expect(defaults.string(forKey: "jwt_token") == "tok123")
+        #expect(defaults.string(forKey: "user_email") == "user@example.com")
+        #expect(defaults.string(forKey: "license_key") == "ASOT-AAAA-BBBB-CCCC")
 
         state.deactivate()
     }
 
     @Test("deactivate: 全フィールドがクリアされる")
     func deactivate() {
-        let state = AppState()
+        let defaults = UserDefaults(suiteName: "ASOCompassTests.\(UUID().uuidString)")!
+        let state = AppState(credentials: CredentialStore(defaults: defaults))
         state.activate(token: "tok123", email: "user@example.com", key: "ASOT-AAAA-BBBB-CCCC")
         state.deactivate()
 
@@ -53,7 +56,7 @@ struct AppStateTests {
         #expect(state.token == "")
         #expect(state.email == "")
         #expect(state.licenseKey == "")
-        #expect(UserDefaults.standard.string(forKey: "jwt_token") == nil)
+        #expect(defaults.string(forKey: "jwt_token") == nil)
     }
 }
 
@@ -176,5 +179,26 @@ struct ASOModelsTests {
         #expect(m.title == "テストアプリ")
         #expect(m.subtitle == nil)
         #expect(m.keywords == "test,app")
+    }
+}
+
+@Suite("Store input")
+struct StoreInputTests {
+    @Test("Store URLs detect platform and strip tracking query")
+    func storeURLs() throws {
+        let ios = try AppLookupInput.resolve("https://apps.apple.com/jp/app/example/id6443528409?pt=123", platform: "android")
+        #expect(ios.platform == "ios")
+        #expect(ios.value == "6443528409")
+        #expect(ios.isDirect)
+        let android = try AppLookupInput.resolve("https://play.google.com/store/apps/details?id=com.spotify.music&hl=ja", platform: "ios")
+        #expect(android.platform == "android")
+        #expect(android.value == "com.spotify.music")
+    }
+    @Test("Names remain searches, misleading hosts rejected")
+    func namesAndHosts() throws {
+        #expect(try !AppLookupInput.resolve("録音", platform: "ios").isDirect)
+        #expect(throws: AppLookupInput.LookupError.self) {
+            try AppLookupInput.resolve("https://apps.apple.com.evil.example/id123", platform: "ios")
+        }
     }
 }

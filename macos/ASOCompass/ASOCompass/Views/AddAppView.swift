@@ -6,6 +6,7 @@ struct AddAppView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.dismiss) var dismiss
 
+    var existingApps: [ASOApp] = []
     var onCreated: (ASOApp) -> Void
 
     @State private var query = ""
@@ -16,6 +17,9 @@ struct AddAppView: View {
     @State private var isAdding: String? = nil  // bundleID being added
     @State private var errorMessage: String?
     @State private var searched = false
+    @State private var requestID = UUID()
+    @State private var searchTask: Task<Void, Never>?
+    @FocusState private var searchFocused: Bool
 
     private let countries = ["JP", "US", "GB", "AU", "CA", "KR", "DE", "FR"]
 
@@ -31,8 +35,9 @@ struct AddAppView: View {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(.secondary)
                             .font(.system(size: 13))
-                        TextField("アプリ名で検索...", text: $query)
+                        TextField("ストアURLを貼り付け、またはアプリ名で検索", text: $query)
                             .textFieldStyle(.plain)
+                            .focused($searchFocused)
                             .onSubmit { search() }
                     }
                     .padding(.horizontal, 10)
@@ -46,6 +51,7 @@ struct AddAppView: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 110)
+                    .disabled(query.contains("://") || query.hasPrefix("apps.apple.com/") || query.hasPrefix("play.google.com/"))
                     .labelsHidden()
 
                     Picker("", selection: $country) {
@@ -58,7 +64,7 @@ struct AddAppView: View {
                         if isSearching {
                             ProgressView().controlSize(.small).frame(width: 28, height: 28)
                         } else {
-                            Text("検索").frame(width: 44)
+                            Text("探す").frame(width: 44)
                         }
                     }
                     .buttonStyle(.borderedProminent)
@@ -66,10 +72,13 @@ struct AddAppView: View {
                     .keyboardShortcut(.defaultAction)
                 }
 
+                Text("URLならiOS・Androidを自動判別。アプリ名の場合はストアを選んで検索できます。")
+                    .font(.caption).foregroundStyle(.secondary)
                 if let err = errorMessage {
                     Text(err).font(.caption).foregroundStyle(.red)
                 }
             }
+            .disabled(isAdding != nil)
             .padding(20)
 
             Divider()
@@ -78,10 +87,12 @@ struct AddAppView: View {
             if results.isEmpty {
                 Spacer()
                 Group {
-                    if !searched {
-                        Label("アプリ名を入力して検索してください", systemImage: "magnifyingglass")
+                    if isSearching {
+                        ProgressView("ストアから情報を取得中…")
+                    } else if !searched {
+                        Label("ストアのアプリURLを貼り付けて「探す」", systemImage: "magnifyingglass")
                     } else {
-                        Label("見つかりませんでした", systemImage: "questionmark.circle")
+                        Label("候補がありません。国を変えるかストアURLをお試しください", systemImage: "questionmark.circle")
                     }
                 }
                 .font(.subheadline)
@@ -94,7 +105,9 @@ struct AddAppView: View {
                         ForEach(results) { result in
                             AppSearchRow(
                                 result: result,
-                                isAdding: isAdding == result.appInfo.bundleID
+                                isAdding: isAdding == result.appInfo.bundleID,
+                                isDisabled: isAdding != nil,
+                                isRegistered: existingApps.contains { $0.bundleID == result.appInfo.bundleID && $0.platform == platform }
                             ) {
                                 addApp(result)
                             }
@@ -107,33 +120,69 @@ struct AddAppView: View {
             Divider()
             HStack {
                 Spacer()
-                Button("閉じる") { dismiss() }
+                Button("閉じる") { dismiss() }.disabled(isAdding != nil)
                     .keyboardShortcut(.cancelAction)
             }
             .padding(16)
         }
-        .frame(width: 520, height: 480)
+        .frame(width: 600, height: 520)
+        .onAppear { searchFocused = true }
+        .onDisappear { invalidateSearch() }
+        .onChange(of: query) { _, value in
+            invalidateSearch()
+            if let input = try? AppLookupInput.resolve(value, platform: platform), value.contains("apps.apple.com/") || value.contains("play.google.com/") {
+                platform = input.platform
+            }
+        }
+        .onChange(of: platform) { _, _ in invalidateSearch() }
+        .onChange(of: country) { _, _ in invalidateSearch() }
+        .interactiveDismissDisabled(isAdding != nil)
+    }
+
+    private func invalidateSearch() {
+        requestID = UUID()
+        searchTask?.cancel()
+        results = []
+        searched = false
+        isSearching = false
+        errorMessage = nil
     }
 
     private func search() {
-        let kw = query.trimmingCharacters(in: .whitespaces)
-        guard !kw.isEmpty else { return }
-        isSearching = true
-        errorMessage = nil
-        results = []
-        Task {
-            do {
-                let r = try await APIClient.shared.searchApps(
-                    token: appState.token, keyword: kw, platform: platform, country: country)
-                await MainActor.run { results = r; searched = true }
-            } catch {
-                await MainActor.run { errorMessage = error.localizedDescription; searched = true }
+        guard isAdding == nil else { return }
+        do {
+            let input = try AppLookupInput.resolve(query, platform: platform)
+            guard !input.value.isEmpty else { return }
+            invalidateSearch()
+            searchTask = Task { @MainActor in
+                let id = UUID()
+                requestID = id
+                isSearching = true
+                do {
+                    let found: [AppStoreSearchResult]
+                    if input.isDirect {
+                        let info = try await APIClient.shared.fetchAppInfo(token: appState.token, bundleID: input.value, platform: input.platform, country: country)
+                        found = [AppStoreSearchResult(rank: 1, appInfo: info)]
+                    } else {
+                        found = try await APIClient.shared.searchApps(token: appState.token, keyword: input.value, platform: input.platform, country: country)
+                    }
+                    guard !Task.isCancelled, requestID == id else { return }
+                    results = found.filter { !$0.appInfo.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                    searched = true
+                    isSearching = false
+                } catch {
+                    guard !Task.isCancelled, requestID == id else { return }
+                    errorMessage = error.localizedDescription
+                    searched = true
+                    isSearching = false
+                }
             }
-            await MainActor.run { isSearching = false }
-        }
+        } catch { errorMessage = error.localizedDescription }
     }
 
     private func addApp(_ result: AppStoreSearchResult) {
+        guard isAdding == nil else { return }
+        let selectedPlatform = platform
         isAdding = result.appInfo.bundleID
         errorMessage = nil
         Task {
@@ -142,7 +191,7 @@ struct AddAppView: View {
                     token: appState.token,
                     name: result.appInfo.name,
                     bundleID: result.appInfo.bundleID,
-                    platform: platform,
+                    platform: selectedPlatform,
                     storeURL: result.appInfo.storeURL
                 )
                 await MainActor.run { onCreated(app); dismiss() }
@@ -156,6 +205,8 @@ struct AddAppView: View {
 private struct AppSearchRow: View {
     let result: AppStoreSearchResult
     let isAdding: Bool
+    let isDisabled: Bool
+    let isRegistered: Bool
     let onAdd: () -> Void
 
     var body: some View {
@@ -205,11 +256,11 @@ private struct AppSearchRow: View {
                 if isAdding {
                     ProgressView().controlSize(.small).frame(width: 44)
                 } else {
-                    Text("追加")
+                    Text(isRegistered ? "追加済み" : "追加")
                 }
             }
             .buttonStyle(.bordered)
-            .disabled(isAdding)
+            .disabled(isDisabled || isRegistered)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

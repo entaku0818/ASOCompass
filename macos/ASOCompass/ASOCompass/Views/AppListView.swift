@@ -148,7 +148,7 @@ struct AppListView: View {
         .navigationSplitViewColumnWidth(min: 210, ideal: 248)
         .task { await fetch() }
         .sheet(isPresented: $showingAddApp) {
-            AddAppView { newApp in
+            AddAppView(existingApps: apps) { newApp in
                 apps.append(newApp)
                 selectedApp = newApp
             }

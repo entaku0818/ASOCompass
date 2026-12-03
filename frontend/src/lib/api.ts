@@ -98,7 +98,9 @@ export type AppInfo = {
 }
 
 export async function fetchAppInfo(bundleId: string, platform: string = 'ios', country: string = 'jp'): Promise<AppInfo> {
-  return fetchApi<AppInfo>(`/api/scraper/app-info?bundle_id=${encodeURIComponent(bundleId)}&platform=${platform}&country=${country}`)
+  // The Go scraper returns PascalCase fields; normalize them for Web callers.
+  const data = await fetchApi<AppInfo & { Name?: string; BundleID?: string; Developer?: string; StoreURL?: string; IconURL?: string }>(`/api/scraper/app-info?bundle_id=${encodeURIComponent(bundleId)}&platform=${platform}&country=${country}`)
+  return { name: data.name ?? data.Name ?? '', bundle_id: data.bundle_id ?? data.BundleID ?? '', developer: data.developer ?? data.Developer ?? '', store_url: data.store_url ?? data.StoreURL ?? '', icon_url: data.icon_url ?? data.IconURL ?? '', platform }
 }
 
 export async function getApp(id: string): Promise<App> {

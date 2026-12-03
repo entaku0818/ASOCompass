@@ -3,8 +3,10 @@ package scraper
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -294,3 +296,21 @@ func TestConvertToAppInfoDistinguishesMissingRatingCountFromZero(t *testing.T) {
 		}
 	}
 }
+
+func TestLookupNumericIDUsesIDParameter(t *testing.T) {
+	s := NewAppStoreScraper()
+	s.client = &http.Client{Transport: lookupTransport(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Query().Get("id") != "6443528409" || r.URL.Query().Has("bundleId") {
+			t.Fatalf("wrong lookup: %s", r.URL)
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(`{"resultCount":1,"results":[{"bundleId":"com.example.app","trackName":"Example"}]}`)), Header: make(http.Header)}, nil
+	})}
+	app, err := s.GetAppInfo(context.Background(), "6443528409", "jp")
+	if err != nil || app.BundleID != "com.example.app" {
+		t.Fatalf("%+v %v", app, err)
+	}
+}
+
+type lookupTransport func(*http.Request) (*http.Response, error)
+
+func (f lookupTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
