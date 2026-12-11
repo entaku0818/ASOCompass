@@ -257,3 +257,14 @@ func TestGooglePlayStringRatingCounts(t *testing.T) {
 		t.Fatalf("lost real string count: %+v %v", app, err)
 	}
 }
+
+func TestSearchCardIconsStayWithTheirPackage(t *testing.T) {
+	s := NewGooglePlayScraper()
+	results, err := s.parseSearchResults(`<a href="/store/apps/details?id=com.one"><img src="https://play-lh.googleusercontent.com/one"><span class="DdYX5">One</span></a><a href="/store/apps/details?id=com.two"><span class="DdYX5">Two</span></a>`, 50)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 2 || results[0].Rank != 1 || results[0].AppInfo.IconURL != "https://play-lh.googleusercontent.com/one" || results[1].AppInfo.IconURL != "" {
+		t.Fatalf("icons crossed cards: %+v", results)
+	}
+}

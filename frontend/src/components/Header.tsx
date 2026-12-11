@@ -112,11 +112,11 @@ export function Header() {
 
   return (
     <header className="bg-white dark:bg-[#12161e] shadow-sm border-b dark:border-white/10">
-      <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="text-xl font-bold text-gray-900 dark:text-gray-100 hover:text-gray-700 dark:hover:text-white">
           ASO Compass
         </Link>
-        <nav className="flex items-center gap-4">
+        <nav className="flex max-w-full items-center gap-4 overflow-x-auto whitespace-nowrap">
           <Link href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100">
             Dashboard
           </Link>

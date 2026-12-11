@@ -34,6 +34,10 @@ struct AppDetailView: View {
     // Ranks & Rising
     @State private var rankSummaries: [String: KeywordRankSummary] = [:]
     @State private var risingKeywords: [RisingKeyword] = []
+    @State private var topApps: [String: [KeywordSearchApp]] = [:]
+    @State private var topAppsLoading = true
+    @State private var topAppsFailed = false
+    @State private var topAppsRequest = UUID()
 
     private var availableCountries: [String] {
         let countries = Set(keywords.map(\.country)).sorted()
@@ -301,15 +305,24 @@ struct AppDetailView: View {
                     ScrollView {
                         LazyVStack(spacing: 1) {
                             ForEach(displayedKeywords, id: \.id) { kw in
-                                if multiSelectMode {
-                                    KeywordRow(keyword: kw, rankSummary: rankSummaries[kw.id], isSelected: selectedKeywords.contains(kw.id), isMultiSelect: true)
-                                        .onTapGesture {
-                                            if selectedKeywords.contains(kw.id) { selectedKeywords.remove(kw.id) }
-                                            else { selectedKeywords.insert(kw.id) }
-                                        }
-                                } else {
-                                    KeywordRow(keyword: kw, rankSummary: rankSummaries[kw.id], isSelected: selectedKeyword?.id == kw.id, isMultiSelect: false)
-                                        .onTapGesture { selectedKeyword = kw }
+                                VStack(alignment: .leading, spacing: 0) {
+                                    if multiSelectMode {
+                                        KeywordRow(keyword: kw, rankSummary: rankSummaries[kw.id], isSelected: selectedKeywords.contains(kw.id), isMultiSelect: true)
+                                            .onTapGesture {
+                                                if selectedKeywords.contains(kw.id) { selectedKeywords.remove(kw.id) }
+                                                else { selectedKeywords.insert(kw.id) }
+                                            }
+                                    } else {
+                                        KeywordRow(keyword: kw, rankSummary: rankSummaries[kw.id], isSelected: selectedKeyword?.id == kw.id, isMultiSelect: false)
+                                            .onTapGesture { selectedKeyword = kw }
+                                    }
+                                    KeywordTopAppsView(
+                                        keyword: kw, app: app, results: topApps[kw.id] ?? [],
+                                        isLoading: topAppsLoading, failed: topAppsFailed,
+                                        retry: { Task { await fetchTopApps() } }
+                                    )
+                                    .id("\(app.id):\(kw.id)")
+                                    .padding(.horizontal, 8).padding(.bottom, 6)
                                 }
                             }
                         }
@@ -320,6 +333,7 @@ struct AppDetailView: View {
             .frame(minWidth: 220, idealWidth: 240, maxWidth: 300)
             .background(colorScheme == .dark ? Aurora.windowBg : Color(nsColor: .windowBackgroundColor))
             .task { await loadKeywordsAndUpdate() }
+            .task(id: app.id) { await fetchTopApps() }
 
             if multiSelectMode {
                 VStack {
@@ -360,6 +374,24 @@ struct AppDetailView: View {
         await fetchRankSummaries()
         await fetchRising()
         await autoUpdateRankings()
+    }
+
+    @MainActor
+    private func fetchTopApps() async {
+        let request = UUID()
+        topAppsRequest = request
+        topApps = [:]
+        topAppsLoading = true
+        topAppsFailed = false
+        do {
+            let snapshots = try await APIClient.shared.getKeywordSearchResults(token: appState.token, appID: app.id)
+            guard !Task.isCancelled, topAppsRequest == request else { return }
+            topApps = snapshots.reduce(into: [:]) { $0[$1.keywordID] = $1.results }
+        } catch {
+            guard !Task.isCancelled, topAppsRequest == request else { return }
+            topAppsFailed = true
+        }
+        topAppsLoading = false
     }
 
     private func fetchKeywords() async {

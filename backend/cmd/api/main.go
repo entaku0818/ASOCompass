@@ -341,6 +341,8 @@ func main() {
 				r.Post("/trigger", scraperHandler.TriggerAllUpdates)
 			})
 
+			r.Get("/apps/{appID}/keyword-search-results", trackedKeywordHandler.ListAppSearchResults)
+
 			// App-specific scraper actions
 			r.Post("/apps/{appID}/scrape/rankings", scraperHandler.UpdateRankings)
 			r.Post("/apps/{appID}/scrape/reviews", scraperHandler.FetchReviews)

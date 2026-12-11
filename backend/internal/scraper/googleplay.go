@@ -273,6 +273,9 @@ func (s *GooglePlayScraper) parseSearchResults(html string, limit int) ([]Search
 	for i := range results {
 		for _, card := range cards {
 			if card[1] == results[i].AppInfo.BundleID {
+				if m := gpIconRe.FindStringSubmatch(card[2]); len(m) > 1 {
+					results[i].AppInfo.IconURL = htmlText(m[1])
+				}
 				if m := gpNameRe.FindStringSubmatch(card[2]); len(m) > 1 {
 					results[i].AppInfo.Name = htmlText(m[1])
 				}

@@ -3,6 +3,8 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useApps } from '@/hooks/useApps'
+import { KeywordTopApps } from '@/components/KeywordTopApps'
+import { useKeywordSearchResults } from '@/hooks/useKeywordSearchResults'
 import { useKeywords, KeywordWithRanking } from '@/hooks/useKeywords'
 import { useSelectedApp } from '@/hooks/useSelectedApp'
 import { useRankingHistory } from '@/hooks/useRankingHistory'
@@ -27,7 +29,7 @@ function AppSidebar({
   onDeleteApp: (app: App) => void
 }) {
   return (
-    <div className="w-56 bg-gray-900 text-white h-full overflow-y-auto">
+    <div className="w-full sm:w-56 shrink-0 bg-gray-900 text-white max-h-48 sm:max-h-none sm:h-full overflow-y-auto">
       <div className="p-4 border-b border-gray-700 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-gray-400">Apps</h2>
         <button
@@ -250,13 +252,16 @@ function KeywordTable({
   keywords,
   isLoading,
   appId,
+  app,
   onShowHistory
 }: {
   keywords: KeywordWithRanking[]
   isLoading: boolean
   appId: string
+  app: App | null
   onShowHistory: (keyword: KeywordWithRanking) => void
 }) {
+  const topApps = useKeywordSearchResults(appId)
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -286,8 +291,9 @@ function KeywordTable({
         <tbody>
           {keywords.map((keyword) => (
             <tr key={keyword.id} className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800">
-              <td className="py-4">
+              <td className="min-w-[220px] py-4 pr-3 align-top">
                 <span className="font-medium">{keyword.keyword}</span>
+                {app && <KeywordTopApps key={`${app.id}:${keyword.id}`} keyword={keyword.keyword} country={keyword.country} platform={app.platform} ownBundleId={app.bundle_id} results={topApps.results[keyword.id]} loading={topApps.loading} error={topApps.error} onRetry={topApps.retry} />}
               </td>
               <td className="py-4">
                 <div className="flex items-center gap-2">
@@ -413,7 +419,7 @@ function HomeContent() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-73px)] -mx-4 -mt-6">
+    <div className="flex flex-col sm:flex-row h-[calc(100vh-73px)] -mx-4 -mt-6">
       <AppSidebar
         apps={apps}
         selectedApp={selectedApp}
@@ -428,7 +434,7 @@ function HomeContent() {
         }}
         onDeleteApp={handleDeleteApp}
       />
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-w-0 flex-1 overflow-y-auto">
         <div className="p-6">
           {showUpgradedBanner && (
             <div className="mb-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-4 flex items-center justify-between text-white">
@@ -459,6 +465,7 @@ function HomeContent() {
             keywords={keywords}
             isLoading={keywordsLoading}
             appId={selectedApp?.id || ''}
+            app={selectedApp}
             onShowHistory={handleShowHistory}
           />
         </div>

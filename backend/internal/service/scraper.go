@@ -630,6 +630,8 @@ func (s *ScraperService) updateTrackedKeyword(ctx context.Context, tk *repositor
 			AppName:   sr.AppInfo.Name,
 			BundleID:  sr.AppInfo.BundleID,
 			Developer: sr.AppInfo.Developer,
+			IconURL:   sr.AppInfo.IconURL,
+			StoreURL:  sr.AppInfo.StoreURL,
 		}
 	}
 

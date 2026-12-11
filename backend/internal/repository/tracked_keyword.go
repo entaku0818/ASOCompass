@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -24,6 +25,8 @@ type SearchResult struct {
 	AppName          string    `json:"app_name"`
 	BundleID         string    `json:"bundle_id"`
 	Developer        string    `json:"developer"`
+	IconURL          string    `json:"icon_url"`
+	StoreURL         string    `json:"store_url"`
 	RecordedAt       time.Time `json:"recorded_at"`
 }
 
@@ -166,13 +169,28 @@ func (r *TrackedKeywordRepository) SaveSearchResults(ctx context.Context, tracke
 		return err
 	}
 
+	// Optional metadata migration can be deployed separately; never block the old batch.
+	var hasMetadata bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'search_results'::regclass AND attname = 'snapshot_at' AND NOT attisdropped)`).Scan(&hasMetadata); err != nil {
+		return err
+	}
+	recordedAt := time.Now().UTC()
+	if hasMetadata {
+		if _, err := tx.Exec(ctx, `UPDATE tracked_keywords SET results_fetched_at = $2 WHERE id = $1`, trackedKeywordID, recordedAt); err != nil {
+			return err
+		}
+	}
 	// Insert new results
 	for _, result := range results {
 		id := uuid.New().String()
-		_, err = tx.Exec(ctx,
-			`INSERT INTO search_results (id, tracked_keyword_id, rank, app_name, bundle_id, developer, recorded_at)
+		if hasMetadata {
+			_, err = tx.Exec(ctx, `INSERT INTO search_results (id, tracked_keyword_id, rank, app_name, bundle_id, developer, recorded_at, icon_url, store_url, snapshot_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$7)`, id, trackedKeywordID, result.Rank, result.AppName, result.BundleID, result.Developer, recordedAt, result.IconURL, result.StoreURL)
+		} else {
+			_, err = tx.Exec(ctx,
+				`INSERT INTO search_results (id, tracked_keyword_id, rank, app_name, bundle_id, developer, recorded_at)
 			 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-			id, trackedKeywordID, result.Rank, result.AppName, result.BundleID, result.Developer, time.Now())
+				id, trackedKeywordID, result.Rank, result.AppName, result.BundleID, result.Developer, recordedAt)
+		}
 		if err != nil {
 			return err
 		}
@@ -250,4 +268,48 @@ func (r *TrackedKeywordRepository) ListByCountryAndPlatform(ctx context.Context,
 		stats = append(stats, ks)
 	}
 	return stats, nil
+}
+
+// KeywordSearchSnapshot is a saved observation, never a live store search.
+type KeywordSearchSnapshot struct {
+	KeywordID string         `json:"keyword_id"`
+	Results   []SearchResult `json:"results"`
+}
+
+// ListAppSearchResults reads all observations for one owned app in a single query.
+// Optional JSON fields keep reads compatible before the metadata migration is applied.
+func (r *TrackedKeywordRepository) ListAppSearchResults(ctx context.Context, userID, appID string) ([]KeywordSearchSnapshot, error) {
+	rows, err := r.pool.Query(ctx, `
+ SELECT k.id, COALESCE(jsonb_agg(observation.result ORDER BY observation.rank)
+ FILTER (WHERE observation.result IS NOT NULL), '[]'::jsonb)
+ FROM apps a JOIN keywords k ON k.app_id = a.id
+ LEFT JOIN tracked_keywords tk ON tk.user_id = a.user_id AND tk.keyword = k.keyword
+ AND lower(tk.country) = lower(k.country) AND tk.platform = a.platform
+ LEFT JOIN LATERAL (
+   SELECT DISTINCT ON (sr.rank) sr.rank, to_jsonb(sr) AS result
+   FROM search_results sr
+   WHERE sr.tracked_keyword_id = tk.id AND (
+     CASE WHEN to_jsonb(tk)->>'results_fetched_at' IS NOT NULL
+     THEN (to_jsonb(sr)->>'snapshot_at')::timestamptz = (to_jsonb(tk)->>'results_fetched_at')::timestamptz
+     ELSE sr.recorded_at::date = (SELECT max(latest.recorded_at)::date FROM search_results latest WHERE latest.tracked_keyword_id = tk.id) END
+   ) ORDER BY sr.rank, sr.recorded_at DESC
+ ) observation ON true
+ WHERE a.id = $1 AND a.user_id = $2 GROUP BY k.id`, appID, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	snapshots := make([]KeywordSearchSnapshot, 0)
+	for rows.Next() {
+		var snapshot KeywordSearchSnapshot
+		var raw []byte
+		if err := rows.Scan(&snapshot.KeywordID, &raw); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(raw, &snapshot.Results); err != nil {
+			return nil, err
+		}
+		snapshots = append(snapshots, snapshot)
+	}
+	return snapshots, rows.Err()
 }

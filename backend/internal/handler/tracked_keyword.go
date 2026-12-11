@@ -64,3 +64,12 @@ func (h *TrackedKeywordHandler) GetSearchResults(w http.ResponseWriter, r *http.
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(results)
 }
+
+func (h *TrackedKeywordHandler) ListAppSearchResults(w http.ResponseWriter, r *http.Request) {
+	results, err := h.service.ListAppSearchResults(r.Context(), middleware.GetUserID(r.Context()), chi.URLParam(r, "appID"))
+	if err != nil {
+		respondError(w, http.StatusInternalServerError, "保存済み検索結果を取得できませんでした")
+		return
+	}
+	respondJSON(w, http.StatusOK, results)
+}

@@ -73,6 +73,10 @@ final class APIClient {
         return try await post("/api/apps", body: Body(name: name, bundle_id: bundleID, platform: platform, store_url: storeURL.flatMap { $0.isEmpty ? nil : $0 }), token: token)
     }
 
+    func getKeywordSearchResults(token: String, appID: String) async throws -> [KeywordSearchSnapshot] {
+        try await get("/api/apps/\(appID)/keyword-search-results", token: token)
+    }
+
     // MARK: - Keywords
 
     func getKeywords(token: String, appID: String) async throws -> [Keyword] {

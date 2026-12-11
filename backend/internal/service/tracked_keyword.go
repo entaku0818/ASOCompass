@@ -34,3 +34,7 @@ func (s *TrackedKeywordService) GetSearchResults(ctx context.Context, userID, id
 func (s *TrackedKeywordService) SaveSearchResults(ctx context.Context, id string, results []repository.SearchResult) error {
 	return s.repo.SaveSearchResults(ctx, id, results)
 }
+
+func (s *TrackedKeywordService) ListAppSearchResults(ctx context.Context, userID, appID string) ([]repository.KeywordSearchSnapshot, error) {
+	return s.repo.ListAppSearchResults(ctx, userID, appID)
+}

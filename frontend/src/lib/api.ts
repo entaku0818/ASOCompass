@@ -203,6 +203,8 @@ export type TrackedKeyword = {
 export type SearchResult = {
   id: string
   tracked_keyword_id: string
+  icon_url?: string
+  store_url?: string
   rank: number
   app_name: string
   bundle_id: string
@@ -896,4 +898,8 @@ export async function getKeywordIdeas(purpose: string, country: string, signal?:
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ purpose, country }), signal,
   }))
+}
+
+export async function getAppKeywordSearchResults(appId: string): Promise<{ keyword_id: string; results: SearchResult[] }[]> {
+  return (await fetchApi<{ keyword_id: string; results: SearchResult[] }[]>(`/api/apps/${appId}/keyword-search-results`)) || []
 }

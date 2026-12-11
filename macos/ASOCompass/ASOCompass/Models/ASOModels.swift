@@ -244,3 +244,34 @@ struct UpsertMetadataRequest: Codable {
         case promotionalText = "promotional_text"
     }
 }
+
+/// Saved search observations; rank is the original API/Web result position.
+struct KeywordSearchApp: Codable, Identifiable {
+    let id: String
+    let rank: Int
+    let appName: String
+    let bundleID: String
+    let developer: String
+    let recordedAt: String
+    let iconURL: String?
+
+    var displayName: String { appName.isEmpty ? bundleID : appName }
+
+    enum CodingKeys: String, CodingKey {
+        case id, rank, developer
+        case appName = "app_name"
+        case bundleID = "bundle_id"
+        case recordedAt = "recorded_at"
+        case iconURL = "icon_url"
+    }
+}
+
+struct KeywordSearchSnapshot: Codable {
+    let keywordID: String
+    let results: [KeywordSearchApp]
+
+    enum CodingKeys: String, CodingKey {
+        case keywordID = "keyword_id"
+        case results
+    }
+}

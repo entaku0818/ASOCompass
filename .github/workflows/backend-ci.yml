@@ -51,6 +51,8 @@ jobs:
 
       - name: Run tests
         working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgres://aso:aso_password@localhost:5432/aso_tool?sslmode=disable
         run: go test ./... -v -race -coverprofile=coverage.out
 
       - name: Upload coverage

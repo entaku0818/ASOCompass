@@ -202,3 +202,18 @@ struct StoreInputTests {
         }
     }
 }
+
+@Suite("Saved keyword search observations")
+struct KeywordSearchObservationTests {
+    @Test("旧レスポンスの欠損アイコンを許容し実順位とアプリIDを保持")
+    func decodesWithoutArtwork() throws {
+        let json = """
+        [{"keyword_id":"jp-word","results":[{"id":"r","rank":18,"app_name":"","bundle_id":"com.example.app","developer":"","recorded_at":"2026-12-11T12:00:00Z"}]}]
+        """
+        let snapshots = try JSONDecoder().decode([KeywordSearchSnapshot].self, from: Data(json.utf8))
+        #expect(snapshots[0].keywordID == "jp-word")
+        #expect(snapshots[0].results[0].rank == 18)
+        #expect(snapshots[0].results[0].displayName == "com.example.app")
+        #expect(snapshots[0].results[0].iconURL == nil)
+    }
+}

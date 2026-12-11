@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { useApp } from '@/hooks/useApp'
+import { KeywordTopApps } from '@/components/KeywordTopApps'
+import { useKeywordSearchResults } from '@/hooks/useKeywordSearchResults'
+import type { SearchResult } from '@/lib/api'
 import { useKeywords, KeywordWithRanking } from '@/hooks/useKeywords'
 import { useMultiRankings } from '@/hooks/useMultiRankings'
 import { RankingChart } from '@/components/RankingChart'
@@ -81,8 +84,10 @@ function KeywordRow({
   onToggle,
   onDelete,
   onTranslate,
+  topApps,
 }: {
   keyword: KeywordWithRanking
+  topApps: { platform: 'ios' | 'android'; ownBundleId: string; results?: SearchResult[]; loading: boolean; error: boolean; onRetry: () => void }
   isSelected: boolean
   onToggle: () => void
   onDelete: () => void
@@ -120,6 +125,7 @@ function KeywordRow({
             </span>
           )}
         </div>
+        <KeywordTopApps key={`${keyword.id}:${topApps.platform}`} keyword={keyword.keyword} country={keyword.country} {...topApps} />
       </td>
       <td className="py-3 px-4">{keyword.country}</td>
       <td className={`py-3 px-4 font-bold ${rankColor}`}>
@@ -941,6 +947,7 @@ export default function AppDetailPage() {
   const appId = params.id as string
   const { app, isLoading: appLoading, error: appError } = useApp(appId)
   const { keywords, isLoading: keywordsLoading, refetch } = useKeywords(appId)
+  const topApps = useKeywordSearchResults(appId)
   const { showToast } = useToast()
   const { user } = useAuth()
   const isPro = user?.is_pro ?? false
@@ -1202,7 +1209,7 @@ export default function AppDetailPage() {
         ) : keywords.length === 0 ? (
           <p className="p-4 text-gray-500 dark:text-gray-400">キーワードが登録されていません</p>
         ) : (
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full">
             <thead className="bg-gray-50 dark:bg-[#0d0f14]">
               <tr>
                 <th className="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-400">キーワード</th>
@@ -1218,6 +1225,7 @@ export default function AppDetailPage() {
                 <KeywordRow
                   key={keyword.id}
                   keyword={keyword}
+                  topApps={{ platform: app.platform, ownBundleId: app.bundle_id, results: topApps.results[keyword.id], loading: topApps.loading, error: topApps.error, onRetry: topApps.retry }}
                   isSelected={selectedKeywordIds.has(keyword.id)}
                   onToggle={() => setSelectedKeywordIds((prev) => {
                     const next = new Set(prev)
@@ -1229,7 +1237,7 @@ export default function AppDetailPage() {
                 />
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </div>
 
