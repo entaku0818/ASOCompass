@@ -1,0 +1,58 @@
+{
+  "backup": {
+    "at": "2026-12-11T16:56:59.004636+00:00",
+    "database": "neondb",
+    "backup_bytes": 153030928,
+    "sha256": "6e3682288eaac393b9da0f16328a4f5dc3d93490685fea70773097cc69d09400",
+    "archive_list_verified": true
+  },
+  "migration019": {
+    "applied_at": "2026-12-11T16:58:15.352531+00:00",
+    "old_data_preserved": true,
+    "before": {
+      "search_results_hash": "6024dc21e412b5e36487db901150c303",
+      "search_results_count": 1392512,
+      "tracked_keywords_hash": "532f75e2ab85e68773379da0f77a0164",
+      "tracked_keywords_count": 326
+    },
+    "after": {
+      "search_results_hash": "6024dc21e412b5e36487db901150c303",
+      "search_results_count": 1392512,
+      "tracked_keywords_hash": "532f75e2ab85e68773379da0f77a0164",
+      "tracked_keywords_count": 326
+    },
+    "columns": [
+      {
+        "table": "search_results",
+        "column": "snapshot_at",
+        "type": "timestamp with time zone"
+      },
+      {
+        "table": "tracked_keywords",
+        "column": "results_fetched_at",
+        "type": "timestamp with time zone"
+      },
+      {
+        "table": "search_results",
+        "column": "icon_url",
+        "type": "text"
+      },
+      {
+        "table": "search_results",
+        "column": "store_url",
+        "type": "text"
+      }
+    ]
+  },
+  "installed_app": {
+    "path": "/Applications/ASOCompass.app",
+    "bundle_id": "com.entaku.ASOCompass",
+    "team_id": "4YZQY4C47E",
+    "source_commit": "4697b8a0c6177f07b2273c44a0aec124899c9d9f",
+    "binary_sha256": "1f1eb5899f50380c165889604ffe0c0edb87bd7b5c1cca93d1292bfe40488f8b",
+    "signature_verified": true,
+    "settings_directories_modified": false
+  },
+  "ui_verified": false,
+  "ui_blocker": "CUA native pipe startup failed"
+}

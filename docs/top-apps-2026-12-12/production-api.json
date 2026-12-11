@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-11T16:59:13.734386+00:00",
+  "authenticated": true,
+  "app_count": 14,
+  "app_name": "ナポレオン - トランプ対戦",
+  "platform": "ios",
+  "saved_keyword_count": 19,
+  "populated_keyword_count": 13,
+  "sample_keyword": "切り札",
+  "sample_country": "JP",
+  "sample_count": 33,
+  "sample_top5": [
+    {
+      "rank": 1,
+      "app_name": "デュラック™",
+      "bundle_id": "com.popoko.durak",
+      "recorded_at": "2026-12-11T13:45:07.145579Z",
+      "icon_url": ""
+    },
+    {
+      "rank": 2,
+      "app_name": "Tute オンライン Village: 切り札と役",
+      "bundle_id": "es.clubdecartas.tute",
+      "recorded_at": "2026-12-11T13:45:07.223532Z",
+      "icon_url": ""
+    },
+    {
+      "rank": 3,
+      "app_name": "サッカーの切り札レジェンド",
+      "bundle_id": "com.mindgame.trumpcard.football",
+      "recorded_at": "2026-12-11T13:45:07.303502Z",
+      "icon_url": ""
+    },
+    {
+      "rank": 4,
+      "app_name": "Sheepshead Trainer: 切り札",
+      "bundle_id": "com.jackwallner.sheepshead",
+      "recorded_at": "2026-12-11T13:45:07.381135Z",
+      "icon_url": ""
+    },
+    {
+      "rank": 5,
+      "app_name": "クリケットの切り札マスター",
+      "bundle_id": "com.mindgame.trumpcard",
+      "recorded_at": "2026-12-11T13:45:07.460631Z",
+      "icon_url": ""
+    }
+  ]
+}

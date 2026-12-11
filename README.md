@@ -6,9 +6,9 @@ App Store Optimization ツール - キーワードランキング追跡、レビ
 
 | 層 | 技術 | デプロイ先 |
 |---|---|---|
-| Frontend | Next.js | Firebase Hosting |
+| Frontend | Next.js | Vercel |
 | API | Go (chi) | Cloud Run |
-| DB | PostgreSQL | Cloud SQL |
+| DB | PostgreSQL | Neon |
 | 定期実行 | - | Cloud Scheduler |
 
 ## クイックスタート
