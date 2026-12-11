@@ -1,0 +1,247 @@
+{
+  "term": "録音",
+  "country": "jp",
+  "platform": "ios",
+  "limit": 50,
+  "fetched_at": "2026-12-11T16:34:57.513509+00:00",
+  "source": "iTunes Search API",
+  "source_url": "https://itunes.apple.com/search?term=%E9%8C%B2%E9%9F%B3&country=jp&media=software&limit=50",
+  "count": 39,
+  "device_organic_rank_verified": false,
+  "results": [
+    {
+      "rank": 1,
+      "name": "ボイスメモ",
+      "bundle_id": "com.apple.VoiceMemos",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/6c/83/7e/6c837e02-a3f3-d035-1d29-436281c11d08/voice.memosCalistoga-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 2,
+      "name": "PCM録音",
+      "bundle_id": "com.kohei.iphone.recorder",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/aa/e3/ed/aae3ed94-ffc0-b2b5-df1d-623518cd8bfe/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 3,
+      "name": "ボイスレコーダー - AI文字起こし＆ボイスメモ録音アプリ",
+      "bundle_id": "jp.studiozebra.VoiceMemo",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/7f/d8/f9/7fd8f999-31a9-1d31-9d97-a000ba518eaf/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 4,
+      "name": "逆再生 - 録音した音を逆再生",
+      "bundle_id": "dev.y.nobu.ReversePlay",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1c/07/bb/1c07bb25-3c8f-858c-d6b4-cb2002b0c47e/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 5,
+      "name": "ボイスレコーダー - 録音アプリ & ボイスメモ",
+      "bundle_id": "cn.winat.EasyVoice",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2d/4d/00/2d4d0056-992a-0b9e-cec4-93c6b4d737f6/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 6,
+      "name": "Notta-自動文字起こし･日本語の音声をテキスト変換",
+      "bundle_id": "com.langogo.lggtranscribe",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d7/f7/44/d7f74484-afb1-6c27-058c-889ae7f2e74a/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 7,
+      "name": "ディクタフォン - 音声レコーダー＆ボイスメモ",
+      "bundle_id": "com.alonsoftware.ALONDictaphoneFree",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/39/50/aa/3950aa03-a0e7-024a-4d87-e73e0f53ac4b/AppIconFree-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 8,
+      "name": "Voloco: 録音 & 歌 スタジオ",
+      "bundle_id": "com.resonantcavity.Voloco",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f0/78/38/f0783866-9246-d201-89e6-c1f0bb832dd5/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 9,
+      "name": "ボイスメモ ・ ボイスレコーダー",
+      "bundle_id": "com.VoiceBoxwa161.app",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8f/ec/0b/8fec0b59-ee38-59b5-3ce2-0492d58ed7b3/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 10,
+      "name": "ボイスメモ・録音のノイズ除去・雑音消し・音声編集",
+      "bundle_id": "com.wavlii.app",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/24/1b/e1/241be116-5750-471c-efad-25fd4c5de890/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 11,
+      "name": "Texter 文字起こし・録音・議事録",
+      "bundle_id": "com.matz.Texter",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/90/b3/47/90b3473a-ffbd-415c-6f79-ebcfe1f22997/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 12,
+      "name": "ボイスレコーダー - ボイスメモ, 録音アプリ",
+      "bundle_id": "cn.linfei.SimpleRecorder",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/af/00/0e/af000e39-14e7-aa16-e95f-3fc8118a86ef/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 13,
+      "name": "ボイスメモ・録音・文字起こし: Spiik",
+      "bundle_id": "io.fadel.Spiik",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/76/bf/2a/76bf2aa7-23e0-8519-bc69-b850adc3f962/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 14,
+      "name": "Yokara - カラオケ歌唱・録音",
+      "bundle_id": "com.yokara",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/a8/14/47/a8144721-0201-fd78-ba53-a3c85f3fdf1b/AppIcon-yokara-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 15,
+      "name": "レコブース｜残響とノイズを消す録音",
+      "bundle_id": "com.apppppp.recobooth",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/66/f2/be/66f2be7f-8547-e24b-6b84-5e4254522e5e/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 16,
+      "name": "通話録音-最も簡単な電話録音ソフトウェア",
+      "bundle_id": "com.call.merge.ios",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple116/v4/4e/0d/bb/4e0dbba7-f3d9-22c2-59ff-820f428b01ac/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/512x512bb.jpg"
+    },
+    {
+      "rank": 17,
+      "name": "ポケカラ－Pokekara 本格採点カラオケアプリ",
+      "bundle_id": "com.maetimes.ios.Karaoke",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/41/bc/f9/41bcf92a-d20c-b73d-7084-f5adfb6c4fcc/AppIcon-0-0-1x_U007ephone-0-1-0-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 18,
+      "name": "シンプル録音 - ボイスレコーダー・文字起こし",
+      "bundle_id": "com.entaku.VoiLog",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/96/5b/44/965b44f2-490a-397c-a958-e51df68c9695/AppIcon-0-0-1x_U007emarketing-0-9-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 19,
+      "name": "ショートカットメモ帳",
+      "bundle_id": "com.funeasysoft.CMemoFree",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9f/59/7d/9f597dab-082e-0710-c6bf-79ce7da04ce1/AppIcon-0-0-1x_U007emarketing-0-6-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 20,
+      "name": "いびき録音アプリ: 睡眠記録、スリープトークレコーダー",
+      "bundle_id": "com.isachenko.scnore",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b1/7a/7f/b17a7fc3-bdbc-721e-47e4-4190fb31da58/AppIcon-0-1x_U007epad-0-1-0-85-220-0.png/512x512bb.jpg"
+    },
+    {
+      "rank": 21,
+      "name": "Youtubeのビデオマスター",
+      "bundle_id": "com.videomaster.lite",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/47/5b/2b/475b2b15-bf4d-b3f4-3589-f01889ea9b38/AppIcon-0-0-1x_U007emarketing-0-9-0-85-220.jpeg/512x512bb.jpg"
+    },
+    {
+      "rank": 22,
+      "name": "Cubasis 3 DAW: 音楽制作アプリ",
+      "bundle_id": "com.steinberg.cubasis3",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cb/21/a0/cb21a069-d49f-c2e6-482b-15da52cc38a9/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 23,
+      "name": "ずっと録音：AI文字起こし・議事録・ボイスレコーダー",
+      "bundle_id": "com.auozo.suishenlu",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ea/f0/d3/eaf0d3f8-90b2-a3c1-5762-930edf23e64a/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 24,
+      "name": "ろくメモ：録音・文字起こし・ボイスレコーダー",
+      "bundle_id": "jp.algorist.rokumemo",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c9/b4/a2/c9b4a2b4-e778-4ad8-f6b1-f3bd586b04ec/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 25,
+      "name": "動画保存〜動画クリップをバックグラウンド再生〜BREMEN",
+      "bundle_id": "com.mm.bremen",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c2/b6/8b/c2b68b77-7a8a-d1bd-c103-bcb7ca70b93f/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 26,
+      "name": "AIノート文字起こし SmartNote - 講義録音",
+      "bundle_id": "com.smartnote.client",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b7/00/ad/b700aded-3648-9320-5248-658c096479c9/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 27,
+      "name": "ボイスレコーダー - 録音 ボイスメモ",
+      "bundle_id": "com.dh.audio.voicerecorder.VoiceRecorder",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/21/f5/cb/21f5cbe1-fe5a-9cc7-08ec-bc3afc50ad9e/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 28,
+      "name": "録音アプリ｜シンプルボイレコ",
+      "bundle_id": "com.mamooru.recvoice",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple128/v4/25/4e/ef/254eefd8-3144-1ae4-1965-bf44be94580c/AppIcon-1x_U007emarketing-0-85-220-0-5.png/512x512bb.jpg"
+    },
+    {
+      "rank": 29,
+      "name": "LectMate: 有道留学聞き取り宝",
+      "bundle_id": "com.talentme.classtranslate",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/34/0a/b8/340ab89b-1c4e-bdc3-839b-ae60ed4c7ba7/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 30,
+      "name": "Nada: ポケット音楽制作スタジオ",
+      "bundle_id": "id.tunelab.nada",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/35/ba/2f/35ba2f3b-d436-ddb3-c393-1efe77fef6d7/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 31,
+      "name": "AI音声文字起こし-録音で会議の議事録を無限に自動文字起こし",
+      "bundle_id": "KAHD.record-moji-swift",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c6/09/a8/c609a8c1-e4bb-8f0c-1d04-2bc82ba1c5e1/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 32,
+      "name": "アップルウォッチ用睡眠追跡&いびき録音",
+      "bundle_id": "ajtech.com.luna",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/30/a5/f0/30a5f0f0-b6d8-18f4-f479-8210d90093d0/AppIcon-0-0-1x_U007ephone-0-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 33,
+      "name": "ピアノ -シンプルなピアノ- 録音機能つき 鍵盤アプリ",
+      "bundle_id": "jp.zumec.PianoEnsemble",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/5b/63/98/5b639871-8c2e-213c-a607-8373f0c582c6/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 34,
+      "name": "MOREC - 録音と音声モニター",
+      "bundle_id": "tokyo.yusukemori.monitoring-recorder",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/08/e9/ee/08e9eed6-8bee-4784-be8b-2d0d25965a34/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 35,
+      "name": "録音天才 - 録音アプリ",
+      "bundle_id": "com.cuiaihong.scenerecord",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/98/c7/28/98c72810-5c89-5b8a-bfbf-281a44bbad70/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 36,
+      "name": "Noxogy Pro いびき録音・睡眠記録",
+      "bundle_id": "com.apirox.sleeprecorder",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/53/c1/e0/53c1e048-70c8-0e94-b071-feddcd29a239/AppIconSleepRecorder-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 37,
+      "name": "NoteX：AI議事録・文字起こし・録音・会議ノート",
+      "bundle_id": "com.sota.ainotex",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ef/6d/ac/ef6dac4b-64ea-9a1f-27bc-50060272c4a0/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 38,
+      "name": "Recapse：Watch AI録音・要約・議事録",
+      "bundle_id": "com.recapse.app",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f5/c2/0d/f5c20db4-ea38-1e4b-d903-5dc0f553b14b/AppIcon-0-0-1x_U007ephone-0-1-85-220.png/512x512bb.jpg"
+    },
+    {
+      "rank": 39,
+      "name": "メトロノーム チューナー | Practice+",
+      "bundle_id": "com.dynamicappdesign.practiceplus",
+      "icon_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/90/4c/cf/904ccf3c-81c5-5fad-124c-7c14d7cba09f/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.jpeg/512x512bb.jpg"
+    }
+  ]
+}
