@@ -103,7 +103,11 @@ final class APIClient {
 
     func createKeyword(token: String, appID: String, keyword: String, country: String) async throws -> Keyword {
         let body = ["app_id": appID, "keyword": keyword, "country": country]
-        return try await post("/api/apps/\(appID)/keywords", body: body, token: token)
+        do {
+            return try await post("/api/apps/\(appID)/keywords", body: body, token: token)
+        } catch APIClientError.httpError(409, _) {
+            throw APIClientError.httpError(409, "この国のキーワードは追加済みです")
+        }
     }
 
     func deleteKeyword(token: String, appID: String, keywordID: String) async throws {

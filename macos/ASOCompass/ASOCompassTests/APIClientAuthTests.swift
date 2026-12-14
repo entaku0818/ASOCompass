@@ -75,6 +75,26 @@ struct APIClientAuthTests {
         return store
     }
 
+    @Test("キーワード重複409は日本語で表示し再送しない")
+    func duplicateKeywordMessage() async throws {
+        StubURLProtocol.reset()
+        defer { StubURLProtocol.reset() }
+        let client = makeStubbedClient(store: makeStore(licenseKey: nil, email: nil))
+        StubURLProtocol.handler = { request in
+            #expect(request.httpMethod == "POST")
+            #expect(request.url?.path == "/api/apps/app-1/keywords")
+            return (409, #"{"error":"already exists"}"#.data(using: .utf8)!)
+        }
+        do {
+            _ = try await client.createKeyword(token: "TOKEN", appID: "app-1", keyword: "トランプ", country: "JP")
+            Issue.record("Expected duplicate error")
+        } catch APIClientError.httpError(let code, let message) {
+            #expect(code == 409)
+            #expect(message == "この国のキーワードは追加済みです")
+        }
+        #expect(StubURLProtocol.received.count == 1)
+    }
+
     @Test("401 を受けたらライセンスで再アクティベートし、新トークンでリトライして成功する")
     func retriesAfterReactivation() async throws {
         StubURLProtocol.reset()

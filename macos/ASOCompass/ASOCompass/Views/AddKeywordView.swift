@@ -15,6 +15,7 @@ struct AddKeywordView: View {
     @State private var errorMessage: String?
     @State private var suggestions: [KeywordSuggestion] = []
     @State private var isFetchingSuggestions = false
+    @State private var suggestionsError: String?
 
     private let countries = ["JP", "US", "GB", "AU", "CA", "KR", "DE", "FR", "CN"]
 
@@ -48,7 +49,7 @@ struct AddKeywordView: View {
                     }
                 }
                 if suggestions.isEmpty && !isFetchingSuggestions {
-                    Text("候補なし（Search Ads 連携が必要です）")
+                    Text(suggestionsError ?? "候補はありません")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 } else {
@@ -110,8 +111,14 @@ struct AddKeywordView: View {
 
     private func fetchSuggestions() async {
         isFetchingSuggestions = true
-        if let result = try? await APIClient.shared.getKeywordSuggestions(token: appState.token, appID: app.id) {
+        suggestionsError = nil
+        do {
+            let result = try await APIClient.shared.getKeywordSuggestions(token: appState.token, appID: app.id)
             await MainActor.run { suggestions = result }
+        } catch APIClientError.httpError(404, "search ads credentials not found") {
+            await MainActor.run { suggestionsError = "検索候補の取得にはSearch Ads連携が必要です" }
+        } catch {
+            await MainActor.run { suggestionsError = "検索候補を取得できませんでした。手動で追加できます" }
         }
         await MainActor.run { isFetchingSuggestions = false }
     }

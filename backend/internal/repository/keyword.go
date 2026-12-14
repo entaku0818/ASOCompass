@@ -8,6 +8,7 @@ import (
 	"github.com/entaku0818/aso-compass/backend/internal/model"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -39,7 +40,7 @@ func (r *KeywordRepository) Create(ctx context.Context, req *model.CreateKeyword
 	).Scan(&keyword.CreatedAt)
 
 	if err != nil {
-		return nil, err
+		return nil, keywordCreateError(err)
 	}
 
 	return keyword, nil
@@ -166,7 +167,7 @@ func (r *KeywordRepository) CountAndCreateWithLock(ctx context.Context, req *mod
 		 RETURNING created_at`,
 		keyword.ID, keyword.AppID, keyword.Keyword, keyword.Country,
 	).Scan(&keyword.CreatedAt); err != nil {
-		return nil, err
+		return nil, keywordCreateError(err)
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -254,4 +255,14 @@ func (r *KeywordRepository) CountBySourceSince(ctx context.Context, source strin
 	err := r.pool.QueryRow(ctx,
 		`SELECT COUNT(*) FROM keywords WHERE source = $1 AND created_at >= $2`, source, since).Scan(&count)
 	return count, err
+}
+
+// Only this constraint represents an already monitored keyword. Preserve all
+// other database errors so they are not misreported as a user conflict.
+func keywordCreateError(err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "keywords_app_id_keyword_country_key" {
+		return model.ErrAlreadyExists
+	}
+	return err
 }
