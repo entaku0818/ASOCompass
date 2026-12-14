@@ -15,6 +15,7 @@ enum APIClientError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidURL: return "Invalid URL"
+        case .httpError(409, "この国のキーワードは追加済みです"): return "この国のキーワードは追加済みです"
         case .httpError(let code, let msg): return "HTTP \(code): \(msg)"
         case .decodingError(let e): return "デコードエラー: \(e.localizedDescription)"
         case .networkError(let e): return e.localizedDescription

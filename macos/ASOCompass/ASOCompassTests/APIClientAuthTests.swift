@@ -91,6 +91,7 @@ struct APIClientAuthTests {
         } catch APIClientError.httpError(let code, let message) {
             #expect(code == 409)
             #expect(message == "この国のキーワードは追加済みです")
+            #expect(APIClientError.httpError(code, message).localizedDescription == "この国のキーワードは追加済みです")
         }
         #expect(StubURLProtocol.received.count == 1)
     }
