@@ -155,6 +155,14 @@ func main() {
 	result.JobType = job
 
 	switch job {
+	case "cleanup-search-results":
+		cleanupCtx, cancelCleanup := context.WithTimeout(ctx, 10*time.Minute)
+		deleted, cleanupErr := trackedKeywordRepo.PruneSearchResults(cleanupCtx)
+		cancelCleanup()
+		log.Printf("Search result retention: deleted %d rows older than 30 days", deleted)
+		if cleanupErr != nil {
+			result.Errors = append(result.Errors, cleanupErr.Error())
+		}
 	case "migrate":
 		runMigrations(ctx, pool)
 	case "seed":
@@ -212,7 +220,7 @@ func main() {
 		result.KeywordsUpdated += cached
 		result.Errors = append(result.Errors, cacheErrs...)
 	default:
-		sendFailureAndExit(fmt.Sprintf("Unknown job: %s. Use: migrate, seed, rankings, store-rankings, tracked-keywords, keyword-cache, kw-discover, or all", job))
+		sendFailureAndExit(fmt.Sprintf("Unknown job: %s. Use: migrate, seed, rankings, store-rankings, tracked-keywords, keyword-cache, kw-discover, cleanup-search-results, or all", job))
 	}
 
 	result.EndTime = time.Now()

@@ -553,6 +553,16 @@ func (s *ScraperService) UpdateTrackedKeywordResults(ctx context.Context) (map[s
 		return nil, fmt.Errorf("tracked keyword repository not configured")
 	}
 
+	// Run retention before external requests, even when there are no keywords
+	// or a store outage prevents new snapshots from being fetched.
+	pruneCtx, cancelPrune := context.WithTimeout(ctx, 2*time.Minute)
+	deleted, pruneErr := s.trackedKeywordRepo.PruneSearchResults(pruneCtx)
+	cancelPrune()
+	if pruneErr != nil {
+		return nil, fmt.Errorf("search result retention: %w", pruneErr)
+	}
+	log.Printf("Search result retention: deleted %d rows older than 30 days", deleted)
+
 	trackedKeywords, err := s.trackedKeywordRepo.ListAll(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list tracked keywords: %w", err)
